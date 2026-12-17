@@ -1,0 +1,17 @@
+学海湖岸植被素材说明
+
+王棕模型、常绿小乔木的枝条和布叶几何由 trees_photo.py 程序生成。
+小乔木叶片的彩色和透明贴图、矮灌及狗牙根草的几何和贴图取自 Poly Haven。
+Poly Haven 对这些模型和纹理采用 CC0 1.0，允许商用及随作品分发。
+https://polyhaven.com/license
+https://creativecommons.org/publicdomain/zero/1.0/
+
+岛屿乔木的叶片贴图 https://polyhaven.com/a/island_tree_02
+矮灌植物 https://polyhaven.com/a/shrub_02
+草本灌丛 https://polyhaven.com/a/shrub_03
+狗牙根草 https://polyhaven.com/a/grass_bermuda_01
+
+本目录仅含脚本读取的几何数据和贴图。脚本使用 glTF 中的坐标、
+三角形和 UV 数据，并在 Blender 内单独连接透明通道、创建材质。
+原始 glTF 依赖的法线及合成材质贴图未使用，故未随附。
+植被类别与种植间距为参考照片的视觉估计，校园实有品种和位置未逐株核对。

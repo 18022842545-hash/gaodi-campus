@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>课间创作室 · 重返茂名一中</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f3e9;color:#123b35;font:16px/1.65 "Microsoft YaHei UI",sans-serif}
+main{width:min(990px,92%);margin:5vh auto}
+header,nav,.actions,.title{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.title,.actions{justify-content:space-between}
+header{border-bottom:1px solid #b4c4b7;padding:0 0 15px}
+.brand{font-size:15px;letter-spacing:3px;font-weight:bold}
+small{font-size:14px;color:#4f685c}
+h1{font:700 clamp(35px,5vw,52px)/1.25 KaiTi,serif;margin:28px 0 9px}
+h2{font-size:19px;margin:24px 0 12px}
+p{margin:0 0 18px}
+.layout{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;align-items:start;margin:22px 0}
+article,aside{padding:28px;border-radius:18px}
+article{background:#fffef9;border:1px solid #d8ded2}
+aside{background:#103f39;color:#fffdf4}
+aside small{color:#bfe3cb}
+aside h2{margin:8px 0 18px;font-size:25px;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;border-radius:9px;border:1px solid #c7d4c9;padding:9px 14px;color:inherit;background:white}
+button{cursor:pointer;font-weight:600}
+button:enabled:hover{border-color:#138574;box-shadow:0 2px 0 #138574}
+button:focus-visible{outline:3px solid #188677;outline-offset:3px}
+button:disabled{opacity:.6;cursor:default}
+nav button{background:transparent}
+[aria-pressed=true]{background:#103f39;color:white;border-color:#103f39}
+input,textarea{display:block;width:100%;margin:8px 0 14px}
+textarea{resize:vertical;min-height:94px}
+label{font-weight:bold}
+#spots{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+#spots button{background:#edf5ec}
+#save{background:#ffcf78;border:0;color:#123b35;padding:12px 22px}
+#preview{padding:0;list-style:none;overflow-wrap:anywhere;max-height:355px;overflow-y:auto}
+#preview li{padding:10px 0;border-top:1px solid #36615b;white-space:pre-wrap}
+#preview span{display:inline-block;min-width:65px;color:#ffdc96;font-size:14px}
+#status{color:#ffdc96;font-size:15px;min-height:26px;margin:12px 0}
+#undo,#clear{border:0;background:none;color:#336558;font-size:14px;padding:6px 0}
+#instructions{padding-top:16px;border-top:1px solid #b4c4b7;font-size:15px}
+@media(max-width:700px){.layout{grid-template-columns:1fr}article,aside{padding:21px}main{margin:22px auto}}
+</style>
+<main>
+<header><div class="brand">高地校区　/　课间创作室</div><small>共创版 14　·　离线使用　·　内容只保存在本机</small></header>
+<h1>给同学留个惊喜</h1>
+<p>设计一条放学后的路线，或写封让 NPC 读给大家听的信。下载文件就能带进游戏。</p>
+<nav><button id="race" aria-pressed="true">校园定向赛</button><button id="letter" aria-pressed="false">校园来信</button></nav>
+<div class="layout">
+<article>
+<label for="name">作品名</label>
+<input id="name" maxlength="12" value="放学后去吹风" autocomplete="off">
+<div id="course">
+<h2>按顺序点地点，第一站是起点</h2>
+<div id="spots"></div>
+<small>选 2 到 16 个地点。折返时可以再选之前的地点，连续两站要不同。先试试跑一趟，遇到墙记得绕路。</small>
+<div class="actions"><button id="undo">← 撤回上一站</button><button id="clear">重新选点</button></div>
+</div>
+<div id="note" hidden>
+<label for="body">信的内容</label>
+<textarea id="body" rows="4" placeholder="最多两行，每行 32 个字"></textarea>
+<small>请写原创内容，用虚构称呼，省去真名、学校班级、电话号码和社交账号。</small>
+</div>
+</article>
+<aside><small id="badge"></small><h2 id="title"></h2><ul id="preview"></ul>
+<div id="status" role="status"></div>
+<button id="save">下载模组 ↓</button></aside>
+</div>
+<div id="instructions"><b>放进游戏</b>　把下载的 .json 文件放到 GaodiCampus.exe 旁边的 mods 文件夹。已有同名文件时先改文件名。重启游戏，在主菜单右下看加载数量。<p id="help"></p></div>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const labels=['南门广场','林荫道','博学广场东','广场东路','馆前小路','学海北岸','书山路口'];
+const route=labels.slice(2,6);
+const titles={race:'放学后去吹风',letter:'给明天的你'};
+let type='race';
+const textOK=(s,n)=>s.trim().length&&[...s].length<=n&&!/[\u0000-\u001f\u007f-\u009f\u2028-\u202e\u2066-\u2069]/u.test(s);
+function model(){
+ const title=el('name').value.trim();
+ if(!textOK(title,12))return null;
+ if(type==='race')return route.length>=2&&route.length<=16?{type,title,route:[...route]}:null;
+ const lines=el('body').value.trim().split(/\r?\n/).map(x=>x.trim());
+ return lines.length<=2&&lines.every(x=>textOK(x,32))?{type,title,lines}:null;
+}
+function render(){
+ const r=type==='race';
+ el('course').hidden=!r;el('note').hidden=r;
+ for(const key of ['race','letter'])el(key).setAttribute('aria-pressed',key===type);
+ el('title').textContent=el('name').value.trim()||'未命名';
+ el('badge').textContent=r?'路线预览　/　'+route.length+' 个地点':'来信预览　/　NPC 对话';
+ el('preview').replaceChildren();
+ const rows=r?route:el('body').value.split('\n');
+ rows.forEach((v,i)=>{
+  const item=document.createElement('li'),tag=document.createElement('span');
+  tag.textContent=r?(i===0?'起点':i===rows.length-1?'终点':String(i).padStart(2,'0')):'第 '+(i+1)+' 行';
+  item.append(tag,v);el('preview').append(item);
+ });
+ for(const b of el('spots').children)b.disabled=route.length>=16||b.textContent===route.at(-1);
+ el('undo').disabled=el('clear').disabled=!route.length;
+ el('save').disabled=!model();
+ el('status').textContent=model()?'可以保存了':!textOK(el('name').value,12)?'请输入 1 到 12 个字的作品名':r?'至少选择两个地点':'写一到两行，每行最多 32 个字';
+ el('help').textContent=r?'进自由漫游，按 Shift + F4 选路线，按 F4 发起。联机时由 01 号选路线。':'进图书馆或教室，走近同学，按空格交谈，选「听一封校园来信」。';
+}
+for(const label of labels){
+ const b=document.createElement('button');b.textContent=label;
+ b.onclick=()=>{route.push(label);render()};el('spots').append(b);
+}
+for(const key of ['race','letter'])el(key).onclick=()=>{
+ titles[type]=el('name').value;type=key;el('name').value=titles[type];render();
+};
+el('name').oninput=el('body').oninput=render;
+el('undo').onclick=()=>{route.pop();render()};
+el('clear').onclick=()=>{route.length=0;render()};
+el('save').onclick=()=>{
+ const data=model();if(!data)return;
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+'\n'],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download='campus-'+type+'-'+Date.now()+'.json';
+ a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
+ el('status').textContent='已请求下载，请把文件放进 mods';
+};
+render();
+</script>
+</html>

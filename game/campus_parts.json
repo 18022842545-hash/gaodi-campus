@@ -1,0 +1,22 @@
+[
+  {
+    "file": "campus_00.meshdata",
+    "size": 47651040,
+    "sha256": "f5e8b863f8b2c7f3605e9babe23cd182a1eea62ed38df94d5916cf641154c81c"
+  },
+  {
+    "file": "campus_01.meshdata",
+    "size": 47044224,
+    "sha256": "a073b197e9b348e709812ebd0d26a94db9135f59b9e574f58c31b813bfdee9e2"
+  },
+  {
+    "file": "campus_02.meshdata",
+    "size": 43289280,
+    "sha256": "749d54f236252f880a882bd8423c0b61ad2959382d1d52ffcdb49debfd3ffde5"
+  },
+  {
+    "file": "campus_03.meshdata",
+    "size": 44100144,
+    "sha256": "9f156ce58a8868348a6a771018231b4a068f4530d88375153a373951176063f8"
+  }
+]

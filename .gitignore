@@ -1,0 +1,36 @@
+# Godot local editor and import cache
+.godot/
+.import/
+.mono/
+export_credentials.cfg
+*.translation
+*.tmp
+*.log
+*.err
+*.bak
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+# Exported packages, saves and captures
+/build/
+/dist/
+/screenshots/
+*.exe
+*.pck
+*.dll
+*.x86_64
+*.zip
+*.blend*
+*.mp4
+*.avi
+gaodi_*.json
+patrol11_*.json
+user_data/

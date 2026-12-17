@@ -1,0 +1,6 @@
+config_version=5
+[application]
+config/name="海心路 · 同游房间"
+config/features=PackedStringArray("4.4")
+run/main_scene="res://room.tscn"
+run/max_fps=60
