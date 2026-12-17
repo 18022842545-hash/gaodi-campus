@@ -104,8 +104,8 @@ void fragment(){
  vec4 a=texture(sprig,UV);
  ALPHA=a.a;
  ALPHA_SCISSOR_THRESHOLD=.327;
- NORMAL=normalize(mat3(VIEW_MATRIX)*normalize(n+vec3(.0,.53,.0)));
- vec3 leaf=a.rgb*COLOR.rgb*vec3(.88,1.04,.91);
+ NORMAL=normalize(mat3(VIEW_MATRIX)*normalize(n+vec3(.0,.87,.0)));
+ vec3 leaf=a.rgb*COLOR.rgb*vec3(.638,.745,.592);
  ALBEDO=leaf;
  BACKLIGHT=leaf*.53;
  EMISSION=leaf*.083;
@@ -132,6 +132,7 @@ var glints=[]
 var trees=[]
 var mobile=false
 var last_outside=false
+var courtyard_light=false
 var tour_id=-1
 var can_walk=false
 var weather
@@ -140,6 +141,7 @@ var shadow_weight=.55
 func setup(main):
  g=main
  data=JSON.parse_string(FileAccess.get_file_as_string("res://urban10.json"))
+ data.instances=data.instances.filter(func(r):return not (r[0] in ["10_bollard","10_lamp","10_sign"] and absf(r[1]+24.)<33. and r[2]<-165. and r[2]>-184.))
  if g.verify or DisplayServer.get_name()=="headless":
   set_process(false)
   return
@@ -157,6 +159,7 @@ func setup(main):
   ar[Mesh.ARRAY_VERTEX]=g.read_buffer(file,n,PackedVector3Array(),12)
   ar[Mesh.ARRAY_NORMAL]=g.read_buffer(file,n,PackedVector3Array(),12)
   ar[Mesh.ARRAY_COLOR]=g.read_buffer(file,n,PackedColorArray(),16)
+  if spec[0] in ["10_frontage","10_Roads"]:g.floor19.trim_drive(ar)
   var m=ArrayMesh.new()
   m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,ar)
   m.surface_set_material(0,asp)
@@ -165,10 +168,15 @@ func setup(main):
  var grouped={}
  for row in data.instances:
   var k=row[0]
+  if k.begins_with("10_tower_") or k.begins_with("10_far_"):
+   if posmod(roundi(row[1]*12+row[2]*19),6)!=0:continue
   var scale1=Vector3.ONE
   if row[5] is Array:scale1=Vector3(row[5][0],row[5][2],row[5][1])
   else:scale1*=float(row[5])
   var at=Vector3(row[1],row[3],-row[2])
+  if k.begins_with("10_tower_") or k.begins_with("10_far_"):
+   scale1.y*=.55
+  if k.begins_with("10_house_"):scale1.y*=.38 if row[1]>-50. and row[1]<537. and row[2]>230. and row[2]<493. else .72
   var basis=Basis(Vector3.UP,row[4])*Basis.from_scale(scale1)
   var cell=str(floori(at.x/310.))+"_"+str(floori(at.z/310.))
   var key=k+cell
@@ -224,7 +232,7 @@ func canopy(style,species):
  rng.seed=species*77+1061
  var ar=[PackedVector3Array(),PackedVector3Array(),PackedVector2Array(),PackedColorArray()]
  var tone=Color(.67+.11*species,.81+.027*species,.78,1.)
- var n=12 if style==0 else (6 if style==1 else 4)
+ var n=12 if style==0 else (7 if style==1 else 4)
  for j in n:
   var a=float(j)*2.41+species*.714
   var axis=Vector3(cos(a),0.,sin(a))
@@ -240,7 +248,11 @@ func canopy(style,species):
    if j>=9:rise=axis*.281+Vector3.UP*.107
   else:
    across*=1.16 if style==1 else 1.89
-   if j>=n-2:rise=Vector3(axis.z,.135,-axis.x)*(.508 if style==1 else .805)
+   if style==1:
+    across*=.858
+    rise+=axis*.213
+    center+=axis*.127+Vector3.UP*rng.randf_range(-.126,.064)
+   elif j>=n-2:rise=Vector3(axis.z,.135,-axis.x)*.805
    if style==2:
     center.y=.40
     rise.y*=1.36
@@ -330,8 +342,14 @@ func foliage():
  trunk.material=bark
  var buckets={}
  var models=branches10()
+ data.trees=data.trees.filter(func(t):return not (absf(t[1])<448. and absf(t[2])<169. or absf(t[1]+24.)<35. and t[2]<-166. and t[2]>-185.))
  for p in data.trees:
+  if absf(p[1]-257.)<4.7 and p[2]>31.8 and p[2]<39.5:continue
+  if abs(p[1]+288.)<8.7 and p[2]>=41. and p[2]<=200.:continue
+  if abs(p[1]-93.886)<.02 and abs(p[2]-48.355)<.02:p[1]=89.2
+  if abs(p[1]-99.04)<.02 and abs(p[2]-48.63)<.02:p[1]=101.5
   var kind=p[0]
+  if p[1]>-50. and p[1]<537. and p[2]>230. and p[2]<493. and kind in ["forest","grove"] and posmod(roundi(p[1]*4+p[2]*3),9)!=0:continue
   var style=0 if kind in ["avenue","native"] else (2 if kind=="forest" else 1)
   var species=int(p[5])
   var pos=Vector3(p[1],p[3],-p[2])
@@ -398,7 +416,12 @@ func skytime(force=false):
  if not g or g.verify or asp.shader==null:return
  var outside=g.zone<0 and g.inside<0
  var idx=int(g.mood)
- if force or idx!=last or outside!=last_outside:
+ var local_sun=outside and idx==0 and not rainy
+ if force or idx!=last or outside!=last_outside or local_sun!=courtyard_light:
+  if local_sun!=courtyard_light:
+   courtyard_light=local_sun
+   g.set_sun(idx)
+  if local_sun:g.sun.rotation_degrees=Vector3(-44.,114.,0.)
   last=idx
   last_outside=outside
   var env=g.sky_env
@@ -407,25 +430,25 @@ func skytime(force=false):
   env.ssr_max_steps=96
   if g.court10:
    g.court10.roughness=.234 if wet else .74
-   g.court10.albedo_color=Color("a9b4bc") if wet else Color.WHITE
+   g.court10.albedo_color=Color("a9b4bc") if wet else Color(1.095,1.091,1.099)
   asp.set_shader_parameter("evening",1. if idx==2 else .0)
   asp.set_shader_parameter("rain",1. if wet else 0.)
   g.ground.floor10.set_shader_parameter("wet",1. if wet else 0.)
   g.air.last_tone=-1
   g.air._process(.0)
   if outside:
-   env.ambient_light_color=Color("d6e2ef") if wet else [Color("d4e6ff"),Color("ffe9cb"),Color("ccdcfa")][idx]
-   env.ambient_light_energy=.44 if wet else [.39,.41,.347][idx]
-   env.fog_density=.00140 if wet else [.00033,.00056,.00044][idx]
+   env.ambient_light_color=Color("d6e2ef") if wet else [Color("efece1"),Color("ffe9cb"),Color("ccdcfa")][idx]
+   env.ambient_light_energy=.44 if wet else [.56,.41,.347][idx]
+   env.fog_density=.00140 if wet else [.000197,.00056,.00044][idx]
    env.fog_light_energy=.73
    env.fog_sky_affect=.056
-   env.fog_light_color=Color("aec2ce") if wet else [Color("e1eafa"),Color("ecd8bd"),Color("f3c9bb")][idx]
-   g.sun.light_energy=.38 if wet else [1.45,1.56,1.37][idx]
+   env.fog_light_color=Color("aec2ce") if wet else [Color("a8c9df"),Color("ecd8bd"),Color("f3c9bb")][idx]
+   g.sun.light_energy=.38 if wet else [1.17,1.56,1.37][idx]
    g.sun.light_angular_distance=1.25 if wet else .48
    g.sun.shadow_blur=1.4
-   env.adjustment_saturation=.81 if wet else [.89,.92,.939][idx]
-   env.adjustment_contrast=1.015
-   env.tonemap_exposure=1.01 if wet else [.90,.90,1.][idx]
+   env.adjustment_saturation=.81 if wet else [.962,.92,.939][idx]
+   env.adjustment_contrast=1.006 if idx==0 else 1.015
+   env.tonemap_exposure=1.01 if wet else [.95,.90,1.][idx]
    env.glow_enabled=true
    env.glow_intensity=.52 if idx==2 else .32
    env.glow_bloom=.019
@@ -440,7 +463,30 @@ func skytime(force=false):
    env.tonemap_exposure=.83
    env.fog_sky_affect=.045
    env.glow_enabled=g.focused7
+   if g.fine.kind!="" and idx==0:
+    g.sun.rotation_degrees=Vector3(-29.,-69. if g.fine.kind=="圆厅饭堂" else 147.,0.)
+    g.sun.light_energy=2.74
+    g.sun.light_color=Color("fff0de")
+    env.ambient_light_color=Color("edece8")
+    env.ambient_light_energy=.38
+    env.tonemap_exposure=.96
+   elif not g.focused7:
+    g.sun.rotation_degrees=[Vector3(-54,-19,0),Vector3(-24,66,0),Vector3(-11,-73,0)][idx]
+  env.tonemap_mode=Environment.TONE_MAPPER_AGX if local_sun else Environment.TONE_MAPPER_ACES
+  if local_sun:
+   env.ambient_light_color=Color("e1e8f3")
+   env.ambient_light_energy=.31
+   env.tonemap_exposure=1.16
+   env.adjustment_contrast=1.126
+   env.adjustment_saturation=1.026
+   env.fog_density=.00034
+   env.glow_bloom=.006
+   g.sun.light_color=Color("fff0dc")
+   g.sun.light_energy=3.94
+   g.sun.light_angular_distance=0.
+   g.sun.shadow_blur=1.2
   for mat in [g.air.sky_mat,g.air.quiet_sky]:
+   mat.set_shader_parameter("soft_day",1. if local_sun else 0.)
    mat.set_shader_parameter("rain",1. if wet else 0.)
   g.materials.water.set_shader_parameter("rain",1. if wet else 0.)
   if weather:weather.emitting=wet
@@ -457,7 +503,7 @@ func _process(dt):
 func walk_height(p,old):
  if p.y>=-168.56 and old.y>=-168.56:return -98.
  var across=p.y<=-168.56 and old.y> -168.56 or p.y> -168.56 and old.y<=-168.56
- if across and (p.x< -40.55 or p.x> -15.45):return -99.
+ if across and absf(p.x-g.boundary17.south.origin.x)>g.boundary17.south.HALF:return -99.
  if p.y> -168.56:return -98.
  if p.x< -436. or p.x>425. or p.y< -204.75:return -99.
  if p.y< -182. and p.y> -185.:

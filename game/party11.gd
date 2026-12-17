@@ -227,7 +227,7 @@ func update_people(dt):
   if who.bike:who.bike.visible=p.state==2
   a.style=3 if p.state==1 else 0
   a.rest=move_toward(a.rest,1. if step<.009 else 0.,dt*7.)
-  a.phase+=step/1.4
+  g.crowd.travel15(a,step,step/maxf(dt,.0001),dt)
   g.crowd._pose(a,1.,true)
   if p.wave>0 and a.style==0:preload("res://cast9.gd").wave(a,-1.,.99,elapsed)
   who.name.text=("挥手  " if p.wave else "同游  ")+"%02d"%id

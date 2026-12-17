@@ -16,6 +16,7 @@ func snap(id):
 func check(ok,msg):
  count+=1
  if not ok:errors.append(msg)
+const B=preload("res://boundary17.gd")
 func run(main):
  g=main
  a=g.patrol
@@ -26,100 +27,223 @@ func run(main):
   g.get_tree().quit(0 if ok else 3)
   return
  g.story9.title()
- await snap(0)
  check(g.story9.actions()[3][0]=="ride" and g.story9.selected==3,"patrol selected")
  g.story9.key(KEY_ENTER)
- check(a.active and g.mode=="ride11" and a.stalls.size()==6,"entry")
+ check(a.active and g.mode=="ride11" and a.stalls.size()==9,"entry")
  check(not a.take(),"early")
- for i in 58:a.tick(1./30,0.,0.,false,false)
- check(a.screen>0. and a.film_id==0 and a.distance>12. and a.target!=null,"alarm")
- await snap(1)
- check(not a.take() and a.caught==previous,"distance")
- for i in 48:a.tick(1./30,1.,0.,true,false)
- await snap(2)
- for i in 100:
-  a.tick(1./30,1.,0.,true,false)
-  if a.distance<3.25:break
- check(a.target!=null and a.target.flee,"guard spotted")
- check(a.distance<3.7,"arrive")
- await snap(3)
- a.key(KEY_SPACE)
- check(a.caught==previous+1 and a.gain==1 and a.written,"reward")
- a.take()
- check(a.caught==previous+1,"repeat")
- for i in 18:a.tick(1./30,0.,0.,false,false)
- await snap(4)
+ check(a.screen>0. and a.film_id==0 and a.suspects[0].known,"gate alarm")
+ a.key(KEY_M)
+ check(a.zoom,"zoom")
+ a.key(KEY_M)
  a.key(KEY_ESCAPE)
- var t=a.clock
- for i in 60:a.tick(.033,1.,1.,false,false)
- check(a.paused and t==a.clock,"pause")
- await snap(5)
+ var start=a.clock
+ a.tick(.1,1.,1.,false,false)
+ check(a.paused and start==a.clock,"pause")
  a.key(KEY_ENTER)
- a.key(KEY_R)
- for i in 144:a.tick(1./30,0.,.04,false,false)
- check(a.target!=null and a.target.id==1,"second alarm")
- if a.target!=null:
-  a.pos=a.target.at-Vector2(0,3)
-  a.paint(0.)
-  a.key(KEY_E)
- check(a.caught==previous+2 and a.gain==2 and a.written,"second reward")
  a.key(KEY_R)
  a.key(KEY_T)
  a.key(KEY_F9)
- for i in 131:a.tick(1./30,0.,0.,false,false)
- await snap(6)
  a.key(KEY_F9)
- a.key(KEY_C)
- a.rearview=true
- a.paint(.02)
- await snap(7)
- for i in 1070:a.tick(1./30,0.,0.,false,false)
- check(a.caught==previous+2,"no free reward")
- await routes()
- check(not a.can_go(Vector2(-28,-96)) and not a.can_go(Vector2(120,0)) and not a.can_go(a.stalls[2][2]),"obstacles")
+ check(not a.can_go(Vector2(-28,-96)),"garden")
+ var ids=[952167389,691208264,691208271]
+ var gate_count=0
+ for s in a.SPOTS:
+  if not s.gate:continue
+  gate_count+=1
+  var gap=B.v(s.base).distance_to(B.v(s.crossing))
+  check(gate_count<=3 and int(s.road_id)==ids[gate_count-1] and gap<=5.,"gate must match crossing "+str(s.id))
+  print("GATE17 ",s.id," ",int(s.road_id)," gap ",gap)
+ check(gate_count==3 and a.SPOTS.filter(func(s):return s.cut>=0).size()==2,"only three gates")
+ check(not g.boundary17.solid(Vector2(167.7,166.)) and g.surface(Vector3(174,169,0),Vector3(174,167,0))<0.,"old gate removed")
+ var road=g.boundary17.data.north_road
+ var bad_road=[]
+ var steepest=0.
+ for lane in [-2.4,0.,2.4]:
+  var last=0.
+  for j in 606:
+   var y=41.02+j*.2
+   var x=preload("res://north_road17.gd").centerline(road,y)+lane
+   var h=g.ground.height(x,y)
+   a.pos=Vector2(x,y-.2)
+   if not a.can_go(Vector2(x,y)) and bad_road.size()<4:bad_road.append(Vector2(x,y))
+   steepest=maxf(steepest,absf(h-last)/.2)
+   last=h
+ print("NORTH17 grade ",steepest," blocked ",bad_road)
+ check(bad_road.is_empty() and steepest<.075,"north road")
+ a.pos=a.ORIGIN
+ for i in 9:
+  for j in 9:
+   var allowed=i!=j and i!=8 and j!=8 and a.stalls[i][2].distance_to(a.stalls[j][2])<=324.
+   check(a.SPOTS[i].pairs.has(float(j))==allowed,"pair table "+str(i)+" "+str(j))
+ var hit=0
+ for i in 2100:
+  if a.draw_id((i+.5)/2100.,range(9))==8:hit+=1
+ check(hit==500,"tower distribution")
+ print("WEIGHT17 ",hit,"/2100")
+ var near=g.boundary17
+ var tower=B.v(near.data.tower)
+ check(near.solid(tower),"tower base")
+ for i in 11:
+  for x in [-3.78,0.,3.78]:
+   var q=tower+Vector2(x,.65*i)
+   check(near.solid(q) and not a.can_go(q),"no gap behind tower")
+ check(near.fence.ports.any(func(p):return p.distance_to(a.stalls[8][2])<.005),"tower slot")
+ for k in [1,2,3,4,5,6,7,8]:
+  var p=B.v(a.SPOTS[k].base)
+  var n=a.stalls[k][6]
+  var q=B.xyz(p+n)
+  q=Vector3(q.x,-q.z,0)
+  check(g.surface(q,Vector3(p.x-n.x,p.y-n.y,0))<-.01 and not a.can_go(p+n),"closed edge "+str(k))
+ check(g.location17("西区楼")=="明师苑" and g.location17("西北楼")=="厚德园" and g.location17("兰蕙苑")=="兰蕙苑","map names")
+ var saved_pos=a.pos
+ a.pos=near.south.origin+Vector2(2.,3.)
+ near.south.animate()
+ check(not near.south.rail.visible,"automatic gate retraction")
+ a.pos=saved_pos
+ var centre=near.south.origin
+ check(centre.distance_to(Vector2(-23.72,-168.59))<.01,"south alignment")
+ for offset in [-12.54,-6.,0.,6.,12.54,-12.56,12.56,-15.,15.]:
+  var point=Vector3(centre.x+offset,-168.6,0.)
+  check((g.surface(point,Vector3(point.x,-168.45,0.))>=-.01)==(absf(offset)<12.55),"south width "+str(offset))
+ check(g.surface(Vector3(-28,-169,0),Vector3(-28,-168,0))>=-.01,"south on foot")
+ check(g.surface(Vector3(-448,40,0),Vector3(-446,40,0))<-.01,"west intact")
+ var fence=near.fence
+ check(fence.ports.size()==6 and fence.pieces>12000,"fence openings")
+ var failures=[]
+ for bay in fence.bays:
+  for u in [0.,.25,.5,.75,1.]:
+   var q=bay[0].lerp(bay[1],u)
+   var pt=Vector3(q.x,q.y,0.)
+   if (g.surface(pt,pt)>-.01 or a.can_go(q)) and failures.size()<5:failures.append(q)
+ print("BARRIER17 ",fence.bays.size()*5," samples unblocked ",failures)
+ check(failures.is_empty(),"fence collision")
+ for k in 9:
+  await verify_site(k)
+ a.reset_group()
+ check(not a.take(),"ordinary pedestrians")
+ for k in [0,5]:
+  a.reset_group()
+  a.pos=a.ORIGIN
+  a.summon(k,0)
+  var b=a.suspects[0]
+  b.s=b.merge_at+.11
+  a.update_person(b,0.)
+  check(not a.take(),"too far")
+  a.pos=b.at-a.stalls[k][6]*2.67
+  a.update_person(b,.08)
+  check(b.flee,"flee")
+  a.key(KEY_SPACE if k==0 else KEY_E)
+  check(b.done and a.written and not a.take(),"one catch only")
+ check(a.caught==previous+2 and a.gain==2,"reward")
+ var state=JSON.parse_string(FileAccess.get_file_as_string(a.ledger.path_join("patrol11_%d.json"%(a.caught%2))))
+ check(state.has("best17") and not state.has("best") and state.best17==a.record and state.meals==a.caught and state.yuan==2*a.caught,"ledger")
+ var saved=[a.caught,a.record,a.ledger]
+ var tmp=a.ledger.path_join("old_rules")
+ DirAccess.make_dir_recursive_absolute(tmp)
+ var f=FileAccess.open(tmp.path_join("patrol11_0.json"),FileAccess.WRITE)
+ f.store_string(JSON.stringify({"count":33,"yuan":66,"meals":33,"best":29}))
+ f.close()
+ a.ledger=tmp
+ a.load_wallet()
+ check(a.caught==33 and a.record==0,"legacy record ignored")
+ a.caught=saved[0];a.record=saved[1];a.ledger=saved[2]
  a.key(KEY_F5)
  check(not a.active and g.mode=="walk","return")
  print("PATROL11 ",count," checks ",errors)
  g.get_tree().quit(0 if errors.is_empty() else 3)
-
-func routes():
- a.rearview=false
- for k in 6:
-  for v in a.suspects:v.body.sk.queue_free()
-  a.suspects.clear()
-  a.summon(k)
-  var agent=a.suspects[0]
-  var prev=a.caught
+func verify_site(k):
+ var info=a.SPOTS[k]
+ var st=a.stalls[k]
+ a.reset_group()
+ a.pos=a.ORIGIN
+ var bad=[]
+ var samples=0
+ var max_step=0.
+ for i in range(1,info.drive.size()):
+  var end=B.v(info.drive[i])
+  while a.pos.distance_to(end)>.0001:
+   var q=a.pos.move_toward(end,.16)
+   if not a.can_go(q) and bad.size()<3:bad.append(q)
+   max_step=maxf(max_step,absf(a.world(q).y-a.world(a.pos).y))
+   a.pos=q
+   samples+=1
+ check(bad.is_empty() and a.pos.distance_to(st[2])<=6.5 and max_step<.24,"bike "+str(k))
+ var approach=B.v(info.at)-st[6]*2.72
+ var last_good=a.pos
+ var reachable=false
+ var min_d=100.
+ while a.pos.distance_to(approach)>.01:
+  var q=a.pos.move_toward(approach,.12)
+  if not a.can_go(q):break
+  a.pos=q
+  min_d=minf(min_d,a.pos.distance_to(B.v(info.at)))
+  if min_d<=3.35 and a.sight(a.pos,B.v(info.at)):
+   reachable=true
+   break
+ check(reachable,"reach 3.7m "+str(k))
+ print("APPROACH17 ",k," ",min_d," ",a.pos)
+ a.pos=last_good
+ print("BIKE17 ",k," samples ",samples," delta ",max_step," at ",a.pos," bad ",bad)
+ a.pos=a.ORIGIN
+ var prior=a.caught
+ for v in info.paths.size():
+  a.reset_group()
+  a.pos=a.ORIGIN
+  a.summon(k,v,3)
+  var b=a.suspects[0]
+  check(b.known==info.gate and (a.screen>0.)==info.gate and b.merge_at>=6.,"alarm "+str(k))
+  if k==8:
+   check(a.suspects.size()==3,"tower group")
+   for actor in a.suspects:
+    var clear=true
+    for j in 30:
+     var spot=actor.waiting.lerp(actor.route[0],j/29.)
+     if g.boundary17.solid(spot) or not a.cell(spot):clear=false
+    check(clear,"tower queue")
+  else:
+   a.allow_pair=true
+   for z in 18:
+    var j=a.roll()
+    check(j<0 or a.stalls[j][2].distance_to(st[2])<=324.,"paired alarm")
+  if k==8:
+   a.surroundings()
+   check(a.roll()==-1 and a.suspects[1].merge_at>b.merge_at+3.,"tower stagger")
+  if not info.gate and v==0:
+   var port_distance=INF
+   for opening in g.boundary17.fence.ports:port_distance=minf(port_distance,opening.distance_to(st[2]))
+   check(port_distance<.005,"bar alignment")
+   test_passage(b,st)
+  var first=b.at
+  b.s=b.merge_at-.55
+  a.update_person(b,0.)
+  check(first.distance_to(b.at)>1.5 and not b.pickup and b.parcel.visible,"approach")
+  b.s=b.merge_at
+  a.update_person(b,0.)
+  check(b.grip>=0. and b.grip<.015 and (info.gate or absf(b.parcel.global_position.y-1.37)<.01),"handle "+str(k))
+  a.pos=b.at-st[6]*6.
+  a.heading=atan2(-st[6].x,-st[6].y)
+  a.update_person(b,0.)
+  check(info.gate or not b.known,"facing away")
+  a.heading=atan2(st[6].x,st[6].y)
+  a.update_person(b,.12)
+  check(b.known and b.pickup and b.flee,"resolve and pursue "+str(k))
+  a.update_person(b,1.22)
+  check(b.velocity>4.99,"accelerate")
   var missed=a.escape
-  a.pos=agent.at+Vector2(0,-42)
-  for i in 38:a.update_person(agent,1./15.)
-  check(agent.pickup and not agent.flee,"far away "+str(k))
-  a.pos=agent.at+Vector2(0,-4)
-  a.update_person(agent,.06)
-  check(agent.flee,"sees guard "+str(k))
   var invalid=[]
-  a.screen=0.
-  a.feed.render_target_update_mode=SubViewport.UPDATE_DISABLED
-  for j in 1420:
-   a.update_person(agent,1./15.)
-   var p=agent.at
-   var q=Vector3(p.x,p.y,g.ground.height(p.x,p.y))
-   if g.surface(q,q)<-.005 and invalid.size()<4:invalid.append(p)
-   if agent.done:break
-   if k<2 and agent.remaining<13.8 and agent.remaining>13.42:
-    a.toast_time=0.
-    a.pos=agent.at+Vector2(6 if k==0 else -7,-1.)
-    a.heading=-PI*.5 if k==0 else PI*.5
-    a.paint(0.)
-    a.choose()
-    await snap(10+k)
-  a.choose()
-  if k==1:
-   a.paint(0.)
-   await snap(12)
-  check(agent.reached and a.target==null and a.escape==missed+1 and a.caught==prev and not a.take(),"escaped "+str(k))
-  print("ROUTE11 ",k," ",agent.school," door ",agent.at," bad ",invalid)
-  check(invalid.is_empty(),"path "+str(k))
+  var loops=0
+  while not b.done and loops<3400:
+   a.update_person(b,.045)
+   loops+=1
+   var p=b.at
+   var pt=Vector3(p.x,p.y,g.ground.height(p.x,p.y))
+   if (g.surface(pt,pt)<-.005 or g.boundary17.solid(p)) and invalid.size()<3:invalid.append(p)
+   for hoop in g.boundary17.data.hoops:
+    if B.v(hoop).distance_squared_to(p)<.66 and invalid.size()<3:invalid.append(p)
+  check(b.reached and a.escape==missed+1 and a.caught==prior and not a.take(),"escape")
+  check(invalid.is_empty(),"path "+str(k)+" "+b.school)
+  print("ROUTE17 ",k," ",b.school," ",b.door," grip ",b.grip," invalid ",invalid)
+ await g.get_tree().process_frame
 
 func duo(main):
  g=main
@@ -168,3 +292,79 @@ func duo(main):
  print("DUO11 ",server," moved ",moved," wave ",seen," updates ",net.updates," ",errors)
  g.party.disconnect_room()
  tree.quit(0 if errors.is_empty() else 4)
+
+
+# Use the same bind positions and bone transforms as the GPU, in the frame of
+# the bars. The entire 36 mm plane is forbidden outside the central opening.
+func arm_cloud(actor,start_bone):
+ var ar=actor.model.mesh.surface_get_arrays(0)
+ var vertices=ar[Mesh.ARRAY_VERTEX]
+ var bones=ar[Mesh.ARRAY_BONES]
+ var weights=ar[Mesh.ARRAY_WEIGHTS]
+ var rows=[]
+ var side_bones=[start_bone,start_bone+1,start_bone+2,16 if start_bone==10 else 17]
+ for j in vertices.size():
+  var k=4*j
+  if bones[k] not in side_bones:continue
+  var row=[vertices[j]]
+  for l in 4:
+   if weights[k+l]>.0001:row.append([bones[k+l],weights[k+l]])
+  rows.append(row)
+ return rows
+func inspect_arm(sk,rows,base):
+ var poses=[]
+ for k in 18:poses.append(sk.get_bone_pose(k))
+ var rel=base.global_transform.affine_inverse()*sk.global_transform
+ var limit=1.
+ for row in rows:
+  var pos=Vector3.ZERO
+  for j in range(1,row.size()):
+   var w=row[j]
+   pos+=poses[w[0]]*row[0]*w[1]
+  var q=rel*pos
+  if absf(q.z)<.032:limit=minf(limit,minf(.184-absf(q.x),minf(q.y-.966,2.312-q.y)))
+ return limit
+func test_passage(b,st):
+ var old=a.pos
+ a.pos=st[2]-st[6]*2.8
+ var first=b.s
+ var closest=1.
+ var clearance=1.
+ var detail=[]
+ for level in 2:
+  a.pos=st[2]-st[6]*(2.8 if level==0 else 14.)
+  b.s=b.merge_at-1.6
+  a.update_person(b,0.)
+  var courier=arm_cloud(st[4],10)
+  var receiver=arm_cloud(b.body,13)
+  check(courier.size()>20 and receiver.size()>20,"arm geometry")
+  for frame in 61:
+   b.s=b.merge_at-1.6+frame*.0475
+   a.update_person(b,0.)
+   if absf(b.s-b.merge_at)<.023:
+    var giver=st[4].sk
+    var receiver_sk=b.body.sk
+    var one=giver.to_global(B.P.pivot(giver,12,Vector3(-.369,.465,-.033)))
+    var two=receiver_sk.to_global(B.P.pivot(receiver_sk,15,Vector3(.369,.465,-.033)))
+    check(one.distance_to(two)>.26 and one.distance_to(two)<.28,"separate handle grips")
+   var q=st[0].to_local(b.parcel.global_position)
+   if absf(q.z)<.16:
+    var d=minf(.184-absf(q.x)-.136,q.y-.257-.966)
+    if d<0. and d<clearance:print("CLIP17 ",frame," ",q)
+    clearance=minf(clearance,d)
+   # Full rate at the opening. Check both ends of the animation as well.
+   if absf(b.s-b.merge_at)>.66 and frame%5!=0:continue
+   var x=inspect_arm(st[4].sk,courier,st[0])
+   var y=inspect_arm(b.body.sk,receiver,st[0])
+   if minf(x,y)<closest:
+    closest=minf(x,y)
+    detail=[frame,level,x,y]
+ print("CLEAR17 ",b.id," bag ",clearance," arm ",closest," ",detail)
+ check(closest>.002 and clearance>.002,"hand or bag crossing bars "+str(b.id))
+ a.pos=old
+ b.s=first
+ b.pickup=false
+ b.known=false
+ b.flee=false
+ b.spotted=0.
+ a.update_person(b,0.)

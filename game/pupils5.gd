@@ -12,7 +12,7 @@ func setup(main):
  seats=JSON.parse_string(FileAccess.get_file_as_string("res://desks5.json"))
  for i in 8:
   var pupil=g.crowd.seated_reader(self,Vector3.ZERO,PI*.5,i)
-  pupil.scale.y=.965
+  pupil.scale.y=1.
   pool.append(pupil)
  visible=false
 func follow5():
@@ -50,4 +50,4 @@ func follow5():
  for i in pool.size():
   var actor=pool[posmod(i+rid+lastgen,8)]
   actor.visible=i<chair_keys.size()
-  if actor.visible:actor.position=g.v3(chair_keys[i])+Vector3.DOWN*.012
+  if actor.visible:actor.position=g.v3(chair_keys[i])+Vector3(-.032,0.,0.)

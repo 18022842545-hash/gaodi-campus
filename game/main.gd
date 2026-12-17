@@ -15,6 +15,14 @@ var ground=preload("res://ground.gd").new()
 var raw
 var materials={}
 var meshlib={}
+var fine=preload("res://fine23.gd").new()
+var shift23=0.
+var week=preload("res://week/play.gd").new()
+var floor19=preload("res://ground19.gd").new()
+var boundary17=preload("res://boundary17.gd").new()
+func location17(key):
+ return {"西区楼":"明师苑","西北楼":"厚德园"}.get(key,key)
+var facade18=preload("res://facade18.gd").new()
 var wings4=preload("res://floors.gd").new()
 var doors=[]
 var opened={}
@@ -52,6 +60,41 @@ var yard=-1
 var yard_level=0
 var zones=[]
 var exterior_pose
+var side_doors=[]
+func add_entrances22():
+ var doors=JSON.parse_string(FileAccess.get_file_as_string("res://entries22.json"))
+ for s in [-1,1]:
+  raw.obstacles.append([-299.995,119.+s*10.15,8.505,2.76])
+  for x in [-305.14,-301.62]:raw.obstacles.append([x,119.+s*4.08,.085,.085])
+ var plan=raw.interiors.buildings
+ zones[10][1]="厚德园"
+ zones[14][1]="明师苑"
+ for n in 4:plan[12].append(plan[12][n].duplicate())
+ for n in 2:plan[14].append(["dorm","dorm","study","dorm","dorm","office"])
+ for l in range(1,5):plan[14][l]=["dorm","study","dorm","dorm","dorm","dorm"]
+ var info=zones[1].duplicate(true)
+ info[0]=1012
+ info[1]="信息楼"
+ info[10]=498.
+ var layout=[]
+ for n in 5:layout.append(["computer","computer","study","lab" if n%2==0 else "club","computer","office"])
+ plan.append(layout)
+ zones.append(info)
+ for row in raw.objects:
+  if row[0]=="中和楼 · 室内示意":
+   var lobby=row.duplicate()
+   lobby[1]=info[10]
+   raw.objects.append(lobby)
+   break
+ for row in doors:
+  var dir=Vector3(row[3],row[4],0)
+  var at=Vector3(row[1],row[2],0)+dir*2.5
+  if row[0]==15:
+   info[3]=at.x
+   info[4]=at.y
+   info[5]=dir.x
+   info[6]=dir.y
+  else:side_doors.append([int(row[0]),at,dir])
 var prior_mood=0
 var scan=false
 var verify=false
@@ -67,6 +110,7 @@ var hud
 var selected=0
 var floor_sel=0
 var quality=1
+var stage15=preload("res://stage15.gd").new()
 var background8=false
 var footsteps=0.0
 var day_names=["晴日", "清晨", "傍晚"]
@@ -197,11 +241,17 @@ func read_buffer(f,n,shape,size):
  return bytes_to_var(head)
 
 func load_campus():
+ facade18.prepare()
  ground.load_ground(self)
  raw=JSON.parse_string(FileAccess.get_file_as_string("res://campus.json"))
+ raw.courts4["8"]=[[195,-36,260,-17],[195,-3,260,14]]
+ floor19.align_gates(boundary17)
+ boundary17.prepare(raw)
+ floor19.prepare(raw)
  rooms=raw.rooms
  wings=raw.wings
  zones=raw.zones
+ add_entrances22()
  # Chunks end on surface boundaries. Keep the vertex layout unchanged.
  var chunks=JSON.parse_string(FileAccess.get_file_as_string("res://campus_parts.json"))
  var f:FileAccess
@@ -217,12 +267,16 @@ func load_campus():
     next_chunk+=1
    var n=int(surf[1])
    if f.get_length()-f.get_position()<48*n:return false
+   if part[0].substr(0,9) in facade18.replaced:
+    f.seek(f.get_position()+48*n)
+    continue
    var ar=[]
    ar.resize(Mesh.ARRAY_MAX)
    ar[Mesh.ARRAY_VERTEX]=read_buffer(f,n,PackedVector3Array(),12)
    ar[Mesh.ARRAY_NORMAL]=read_buffer(f,n,PackedVector3Array(),12)
    ar[Mesh.ARRAY_TEX_UV]=read_buffer(f,n,PackedVector2Array(),8)
    ar[Mesh.ARRAY_COLOR]=read_buffer(f,n,PackedColorArray(),16)
+   if part[0]=="林荫路及学海" and boundary17.south.trim(ar,surf[0]):continue
    var surfmaterial=daylight.bind(self,part[0],surf,ar)
    if part[0].begins_with("远景"):surfmaterial=ground.forest_mat()
    if part[0]=="Canopy4":surfmaterial=ground.forest_mat(true)
@@ -232,12 +286,24 @@ func load_campus():
     surfmaterial.uv1_scale=Vector3(2.0,2.0,1.)
     surfmaterial.roughness=.74
     court10=surfmaterial
+   surfmaterial=facade18.patch(part[0],surf[0],ar,surfmaterial)
+   if surfmaterial==null:continue
+   surfmaterial=floor19.patch(part[0],surf[0],ar,surfmaterial)
+   if surfmaterial==null:continue
+   if surf[0]=="roof":surfmaterial=facade18.style(3,"5e7382")
+   if surf[0]=="brick" and part[0]!="采光教室":surfmaterial=facade18.style(1,"7e3d40")
    class6.retouch(part[0],surf[0],ar)
    if part[0].begins_with("桌椅与教具"):swap8.add_surface(mesh,ar,surfmaterial,false)
    mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,ar)
    mesh.surface_set_material(mesh.get_surface_count()-1,surfmaterial)
   meshlib[part[0]]=mesh
  for row in raw.objects:
+  if floor19.skip(row[0]):continue
+  if row[0].begins_with("字.") and absf(row[2]+155.89)<.1:continue
+  if row[0].substr(0,9) in facade18.replaced:continue
+  if row[0] in ["字.008","字.009","字.010","字.011","字.012","字.013","字.014"]:continue
+  if row[0] in ["庭灯","Pine_Geometry"] and absf(row[1]-227.4)<2.6 and absf(row[2]+69.)<2.1:continue
+  if row[0]=="Palm_Geometry" and absf(row[1]+28.)<18. and row[2]<=-89. and row[2]>=-113.:continue
   if row[0] in ["远景 · 林带","远景 · 北林树冠","天际线 · 校外示意","Canopy4"]:continue
   if row[0]=="图书馆 · 室内示意":continue
   if row[0].ends_with("_Geometry") or row[0].begins_with("Live_"):
@@ -377,9 +443,9 @@ func camera_view():
 func set_sun(i):
  mood=i
  daylight.set_day(i)
- sun.rotation_degrees=[Vector3(-38,-13,0),Vector3(-24,66,0),Vector3(-11,-73,0)][i]
+ sun.rotation_degrees=[Vector3(-54,-19,0),Vector3(-24,66,0),Vector3(-11,-73,0)][i]
  sun.light_energy=[1.06,1.16,1.31][i]
- sun.light_color=[Color("ffefd8"),Color("fff1da"),Color("ffb274")][i]
+ sun.light_color=[Color("fff6ec"),Color("fff1da"),Color("ffb274")][i]
  sky_env.background_energy_multiplier=[1.46,1.22,.72][i]
  sky_env.fog_light_color=[Color("d3e0eb"),Color("d4dbe6"),Color("e2b8a0")][i]
  sky_env.ambient_light_energy=[.239,.215,.186][i]
@@ -425,8 +491,11 @@ func _ready():
  movie="--tour" in OS.get_cmdline_user_args()
  var isbench="--benchmark" in OS.get_cmdline_user_args()
  showcase="--qa9" in OS.get_cmdline_user_args() or "--qa8" in OS.get_cmdline_user_args() or "--qa7" in OS.get_cmdline_user_args() or "--views6" in OS.get_cmdline_user_args() or "--film6" in OS.get_cmdline_user_args() or "--views5" in OS.get_cmdline_user_args() or "--film5" in OS.get_cmdline_user_args()
- scan=showcase or isbench or "--captures" in OS.get_cmdline_user_args() or movie
- if "--race14-pictures" in OS.get_cmdline_user_args() or "--duo14" in OS.get_cmdline_user_args():
+ scan="--facades18" in OS.get_cmdline_user_args() or showcase or isbench or "--captures" in OS.get_cmdline_user_args() or movie
+ if "--stage15-stills" in OS.get_cmdline_user_args() or "--stage15-movie" in OS.get_cmdline_user_args():
+  showcase=true
+  scan=true
+ if "--race14-pictures" in OS.get_cmdline_user_args() or "--duo14" in OS.get_cmdline_user_args() or "--portraits15" in OS.get_cmdline_user_args():
   showcase=true
   scan=true
  if "--shots10" in OS.get_cmdline_user_args() or "--curtains12" in OS.get_cmdline_user_args() or "--shelf13" in OS.get_cmdline_user_args():
@@ -498,15 +567,33 @@ func _ready():
  add_child(district)
  district.setup(self)
  district.register_site()
+ boundary17.install(self)
+ floor19.install(self)
+ fine.setup(self)
  add_child(patrol)
  patrol.setup(self)
  add_child(party)
  party.setup(self)
  mods.read_all()
  race.g=self
+ if not OS.get_environment("R18").begins_with("before"):
+  facade18.build(self)
  ready_done=true
+ add_child(week)
+ week.setup(self)
+ if "--facades18" in OS.get_cmdline_user_args():
+  await preload("res://shots18.gd").new().run(self)
+  return
  if not verify and not scan:
-  story9.title()
+  if "--menu" in OS.get_cmdline_user_args():story9.title()
+  else:
+   rig.fov=52.
+   warp(Vector3(-280.8,113.63,0),-78.91,11.30)
+   shift23=1.
+   update_view()
+   open_panel("walk")
+   shown=true
+   notify("师陶苑    ·    E 进楼   G 场馆   L 楼层   F2 主菜单")
  if showcase:
   call_deferred("show5")
   return
@@ -515,6 +602,12 @@ func _ready():
  elif scan or verify:call_deferred("exercise")
 
 func show5():
+ if "--stage15-stills" in OS.get_cmdline_user_args() or "--stage15-movie" in OS.get_cmdline_user_args():
+  await stage15.record(self)
+  return
+ if "--portraits15" in OS.get_cmdline_user_args():
+  await preload("res://portraits15.gd").new().run(self)
+  return
  if "--duo14" in OS.get_cmdline_user_args():
   await preload("res://qa14.gd").new().dual(self)
   return
@@ -608,6 +701,10 @@ func travel(i):
  if ready_done and not scan and not verify:Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 
 func warp(p,ang,tilt):
+ if shift23>0.:
+  shift23=0.
+  rig.set_perspective(52.,.051,3660.)
+ fine.clear(self)
  wings4.clear()
  zone=-1
  player=p
@@ -644,12 +741,17 @@ func room_at(p):
 
 # Position solver. A gallery is level, each stair connects two consecutive landings.
 func garden_at(p):
- if p.x<193 or p.x>293 or p.y< -38 or p.y>123:return -1
+ if p.x<193 or p.x>293 or p.y< -42 or p.y>123:return -1
  for i in [5,6]:
   var beds=raw.courts4[str(int(zones[i][0]))]
   for j in beds.size():
    var a=beds[j]
    if p.x<a[0]+.87 or p.x>a[2]-.87 or p.y<a[1]+.87 or p.y>a[3]-.87:continue
+   if i==5:
+    if p.x<212.21 and p.x>200.6 and absf(p.y+10.2)<9.65:return -1
+    if absf(p.x-239.92)<5.69 and absf(p.y-(-28. if j==0 else 3.8))<2.89:return -1
+    if absf(p.x-214.39)<4.11 and absf(p.y-(-28. if j==0 else 3.4))<2.89:return -1
+    return i*2+j
    for f in [.31,.68]:
     if absf(p.x-lerpf(a[0],a[2],f))<3.54 and absf(p.y-(a[1]+a[3])*.5+.25)<2.16:return -1
    return i*2+j
@@ -662,6 +764,8 @@ func enter_yard(i,k):
  notify(zones[i][1]+"  ·  模拟内院 "+str(k+1))
 
 func surface(p,old):
+ if fine.kind!="" and zone>=0:return fine.ground(p)
+ if zone<0 and p.y< -169. and fine.street(p):return -99.
  if zone>=0 and wings4.active:return wings4.surface(p,old)
  if has5 and zone==0 and field6.active>=0:return field6.surface(p,old)
  if zone==0 and has5 and library.enters(p):return -99.
@@ -681,6 +785,7 @@ func surface(p,old):
  for bridge in raw.links:
   var dx=absf(p.x-bridge[0])
   if dx>bridge[3]*.5+.05 or p.y<bridge[1]-.92 or p.y>bridge[2]+.55:continue
+  if floor_no>0 and p.y>bridge[1]-.36 and p.y<bridge[2]-.18:return -99.
   if dx>bridge[3]*.5-.44:
    if floor_no>0:return -99.
    continue
@@ -702,6 +807,9 @@ func surface(p,old):
   var x=p.x-a[1]
   var y=p.y-a[2]
   var end=a[3]*10.
+  if a[0]==1 and floor_no==0 and y>=-.17 and y<11.78:
+   var wall=[-133.93,-134.83,-109.26][[53.,94.,131.].find(a[2])]
+   if p.x>wall-.16 and p.x<wall+1.67 and (y<9.08 or y>10.93):return -99.
   if x< -6.32 or x>end+.34 or y<-.37 or y>12:continue
   if y>11.16:
    if y<11.81 and (x>-.36 or floor_no!=0):return -99.
@@ -742,6 +850,7 @@ func surface(p,old):
   if xx>1.79 and xx<8.97 and ((y>.42 and y<2.3) or (y>3.28 and y<5.17) or (y>6.09 and y<7.96)):return -99.
   return z
  if garden_at(p)>=0:return .024
+ if boundary17.solid(Vector2(p.x,p.y)):return -99.
  if p.y< -168.54 or old.y< -168.54:
   var street=district.walk_height(p,old)
   if street!=-98.:return street
@@ -771,8 +880,66 @@ func drift(dir):
     player=dest
     player.z=z
 
+func check_entries22(problems):
+ var routes=side_doors.duplicate()
+ for i in zones.size():
+  var r=zones[i]
+  routes.append([i,Vector3(r[3],r[4],0),Vector3(r[5],r[6],0)])
+ var passed=0
+ for row in routes:
+  var i=row[0]
+  var at=row[1]
+  var dir=row[2]
+  # Approach the library beside the statue on its central axis.
+  var offset=Vector3(1.85,0,0) if i==0 else Vector3.ZERO
+  warp(at+dir*6.+offset,rad_to_deg(atan2(-dir.x,-dir.y)),0)
+  mode="walk"
+  var start=player
+  drift(-dir*6.6)
+  update_view()
+  var point=player
+  if outer!=i or surface(start,start)<-.005 or point.distance_to(start)<2.5:
+   problems.append(["approach22",i,at,start,point,outer])
+   continue
+  wings4.test_key(KEY_E)
+  if zone!=i:
+   problems.append(["threshold22",i,zone])
+   continue
+  wings4.test_key(KEY_F)
+  wings4.test_key(KEY_E)
+  drift(Vector3(0,3.44,0))
+  update_view()
+  if not wings4.active or wings4.bay!=0:problems.append(["firstRoom22",i])
+  wings4.test_key(KEY_X)
+  if zone!=-1 or point.distance_to(player)>.015 or outer!=i:problems.append(["return22",i,player,point])
+  else:passed+=1
+ var taught=0
+ for a in wings:
+  var door=Vector3(a[1]-2.,a[2]+14.2,0.)
+  warp(door,180,0)
+  mode="walk"
+  drift(Vector3(0,-4.5,0))
+  drift(Vector3(3.05,0,0))
+  update_view()
+  if nearby<0 or surface(door,door)<-.005:
+   problems.append(["academy22",door,player,nearby])
+   continue
+  if not opened.has(nearby):wings4.test_key(KEY_E)
+  drift(Vector3(0,-2.67,0))
+  update_view()
+  if absf(player.y-a[2]-7.03)>.08:problems.append(["class22",a,player])
+  drift(Vector3(0,2.67,0))
+  update_view()
+  if opened.has(nearby):wings4.test_key(KEY_E)
+  drift(Vector3(-3.05,0,0))
+  drift(Vector3(0,4.5,0))
+  if Vector2(player.x-door.x,player.y-door.y).length()>.05:problems.append(["academyReturn22",a,player])
+  else:taught+=1
+ print("ACCESS22 approaches ",passed," / ",routes.size()," teaching blocks ",taught," / ",wings.size())
 func closest_hall(p):
- if zone>=0 or p.z>.8 or fly:return -1
+ if zone>=0 or fly or p.z>maxf(.8,ground.height(p.x,p.y)+.26):return -1
+ for d in side_doors:
+  if Vector2(p.x-d[1].x,p.y-d[1].y).length()<4.5:return d[0]
  for j in zones.size():
   var f=zones[j]
   if absf(p.x-f[3])<4.6 and absf(p.y-f[4])<4.6:return j
@@ -780,7 +947,9 @@ func closest_hall(p):
 
 func visit(i,from_map=false):
  var loc=zones[i]
- if from_map:
+ if from_map and zone==i and exterior_pose!=null:
+  pass
+ elif from_map:
   var dir=Vector3(loc[5],loc[6],0)
   var out=Vector3(loc[3],loc[4],0)
   for step in [2.15,1.0,.0,3.6]:
@@ -821,6 +990,10 @@ func update_view():
  if sitting:head=1.192
  rig.position=v3(player)+Vector3.UP*head
  rig.rotation=Vector3(pitch,-yaw,0)
+ if shift23>0.:
+  rig.position.y+=.079*shift23
+  rig.rotation.x-=deg_to_rad(11.30)*shift23
+  rig.set_frustum(.05*lerpf(.9754655,20.25/29.,shift23),Vector2(.0,.05*.161*36./29.*shift23),.05,3660.)
  lake_view()
  sun.directional_shadow_max_distance=(910 if fly else (347 if reflect_state else 253)) if quality else 127
  if fly:
@@ -872,6 +1045,10 @@ func update_view():
  yard_level=yid%2
  if wings4.active:
   wings4.update()
+  last_room=-2
+  return
+ if fine.kind!="":
+  for lamp in room_light:lamp.visible=false
   last_room=-2
   return
  if zone>=0:
@@ -968,6 +1145,7 @@ func budget8():
 
 func power8():
  quality=1-quality
+ facade18.detail_quality(quality)
  sky_env.ssao_enabled=quality==1
  sky_env.ssr_enabled=false
  district.last=-1
@@ -987,7 +1165,14 @@ func open_panel(what):
  hud.queue_redraw()
 
 func _input(ev):
+ if mode=="week20":week.handle(ev);return
+ if ready_done and not verify and not scan and mode in ["walk","pause"] and ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode==KEY_F2 and not patrol.active:
+  story9.title()
+  return
  if not ready_done or scan or (verify and not simtest):return
+ if mode=="stage15":
+  stage15.handle(ev)
+  return
  if party.active:
   if ev is InputEventKey and ev.pressed and not ev.echo and ev.physical_keycode in [KEY_F10,KEY_ESCAPE]:
    party.hide_room()
@@ -1003,8 +1188,12 @@ func _input(ev):
    return
   if race.running() and code not in [KEY_ESCAPE,KEY_F11,KEY_P,KEY_F8]:return
   if mode=="walk" and code==KEY_F10:party.show_room();return
+  if mode=="walk" and zone>=0 and code==KEY_J and fine.option(self)!="":
+   fine.toggle(self)
+   return
   if mode=="walk" and code==KEY_J and party.net.joined>0:party.wave=2.;notify("向同学挥手");return
   if mode=="title9" and code==KEY_F5:story9.choose("ride");return
+  if mode=="title9" and code==KEY_F3:stage15.enter(self);return
   if code==KEY_F5 and mode=="walk":
    if zone>=0:notify("请先回到校园室外，再按 F5 开始巡逻")
    else:patrol.start()
@@ -1184,8 +1373,12 @@ func held(a,b):
  return float(Input.is_physical_key_pressed(a))-float(Input.is_physical_key_pressed(b))
 
 func _process(dt):
+ if ready_done and mode=="stage15" and not scan and not background8:
+  stage15.tick(dt)
+  return
  if not ready_done or scan or (verify and not simtest) or mode!="walk":return
  elapsed+=dt
+ if is_instance_valid(fine.fan):fine.fan.rotate_y(dt*3.1)
  curtains.advance(dt)
  hint_time-=dt
  faded-=dt
@@ -1198,6 +1391,9 @@ func _process(dt):
  var fast=Input.is_physical_key_pressed(KEY_SHIFT)
  var speed=(41. if fast else 16.) if fly else (6.45 if fast else 3.05)
  moving=not sitting and local.length()>.01
+ if shift23>0. and (shift23<1. or moving or fly or photo_view or absf(rad_to_deg(yaw)+78.91)>.12 or absf(rad_to_deg(pitch)-11.30)>.12):
+  shift23=move_toward(shift23,0.,dt*2.55)
+  if shift23==0.:rig.set_perspective(36. if photo_view else 52.,.051,3660.)
  if moving:
   var prior=player
   drift(local.normalized().rotated(Vector3.BACK,-yaw)*minf(dt,.116)*speed)
@@ -1307,6 +1503,8 @@ func exercise():
   drift(Vector3(0,-3.2,0))
   update_view()
   if inside!=5 or player.z<3.86:problems.append(["route room",inside,player])
+  check_entries22(problems)
+  fine.check(self,problems)
   for num in zones.size():
    visit(num,true)
    var r=zones[num]
@@ -1321,7 +1519,9 @@ func exercise():
    for floor_num in range(5):
     warp(Vector3(lk[0],lk[1]-1.,floor_num*FLOOR),0,0)
     drift(Vector3(0,lk[2]-lk[1]+10.54,0))
-    if player.y<lk[2]+9.28:problems.append(["bridge",lk[0],floor_num,player])
+    if floor_num==0 and player.y<lk[2]+9.28:problems.append(["bridge",lk[0],floor_num,player])
+    if floor_num>0 and (player.y>lk[1] or absf(player.z-floor_num*FLOOR)>.09):problems.append(["missing upper bridge guard",lk[0],floor_num,player])
+  print("BRIDGES18 ground crossings 6 / protected upper ends 24")
   for n in VISTAS.size():
    var key=InputEventKey.new()
    key.pressed=true

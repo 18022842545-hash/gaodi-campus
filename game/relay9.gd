@@ -117,7 +117,7 @@ func pose(dt):
   var loc=Vector3(.255+.018*sin(angle),-.244+(.017 if g.moving else .006)*cos(angle),-.532)
   baton.global_transform=g.rig.global_transform*Transform3D(Basis(Vector3.BACK,.32+.085*sin(angle)),loc)
  else:
-  var grip=PROP.pivot(actor.sk,12,Vector3(-.246,.79,-.046))
+  var grip=PROP.pivot(actor.sk,12,Vector3(-.371,.48,-.032))
   baton.global_transform=actor.sk.global_transform*Transform3D(Basis(Vector3.BACK,.21),grip+Vector3.UP*.092)
 
 func pass_baton():
@@ -196,20 +196,20 @@ func simulate(dt,side,f,fast):
 
 func draw(u):
  var c=u.size*.5
- var ink=Color("0e292def")
- var cream=Color("fffaed")
- var gold=Color("ffd17a")
- u.plate(Rect2(38,32,311,80),ink,8)
+ var ink=Color("ffffffef")
+ var cream=Color("1c2740")
+ var gold=Color("1c2740")
+ u.plate(Rect2(38,32,311,80),ink,24)
  u.label("最后一棒   /   60 米接力",62,65,22,cream)
  u.label("接棒同学    "+partner+"     ·     "+str(split)+" / 3",62,93,16,gold)
- u.plate(Rect2(u.size.x-266,32,225,80),ink,8)
+ u.plate(Rect2(u.size.x-266,32,225,80),ink,24)
  u.label("%05.2f 秒"%elapsed,u.size.x-155,70,29,cream,.5)
  u.label("最佳   %.2f 秒"%best if best>0 else "个人计时",u.size.x-155,96,16,gold,.5)
  var x=c.x-226
  u.plate(Rect2(x,49,452,12),ink,5)
  u.plate(Rect2(x,49,maxf(12.,452.*(g.player.y+88.)/60.),12),gold,5)
  for i in 3:
-  u.draw_circle(Vector2(x+452*(i+1)/3.,55),9.,gold if split>i else cream)
+  u.draw_circle(Vector2(x+452*(i+1)/3.,55),9.,gold if split>i else Color("d5d8de"))
  var txt="W 起跑   ·   Shift 加速   ·   A / D 调整跑道"
  if not waiting:txt="W 前进     Shift 加速     A / D 左右     R 重跑     Esc 暂停"
  if split<3:
@@ -222,10 +222,10 @@ func draw(u):
   if dist<3.5:pt=c+Vector2(clampf(dx*80.,-320.,320.),-74.)
   var bx=clampf(pt.x,165.,u.size.x-165.)
   var by=clampf(pt.y-33.,192.,u.size.y-260.)
-  u.plate(Rect2(bx-122,by-28,244,46),ink,6)
-  u.label(helper+"    /    "+str(ceili(dist))+" m",bx,by+2,20,gold if not ok else cream,.5)
+  u.plate(Rect2(bx-122,by-28,244,46),ink,23)
+  u.label(helper+"    /    "+str(ceili(dist))+" m",bx,by+2,20,Color("b3243f") if not ok else cream,.5)
   u.draw_colored_polygon(PackedVector2Array([Vector2(bx-11,by+23),Vector2(bx+11,by+23),Vector2(bx,by+36)]),gold)
   if missed>0. and not waiting:txt="穿过两个橙色路锥之间的标记区，再去交棒"
  else:txt="空格   把接力棒交给"+partner
- u.plate(Rect2(c.x-312,u.size.y-112,624,54),gold if split==3 else ink,8)
+ u.plate(Rect2(c.x-312,u.size.y-112,624,54),gold if split==3 else ink,24)
  u.label(txt,c.x,u.size.y-78,20,ink if split==3 else cream,.5)

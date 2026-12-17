@@ -273,7 +273,7 @@ func verify_all(problems):
   go(i,last,n,true)
   if bay!=n or storey!=last or not opened.has(last*100+n):problems.append(["directory",i,last,n])
   g.leave()
- print("QA controls L/F/PgUp/PgDn/E/X, direct arrival in 15 final rooms")
+ print("QA controls L/F/PgUp/PgDn/E/X, direct arrival in ",plans.size()," final rooms")
  print("QA expansion ",plans.size()," buildings ",tests," door cycles ",stair," stair flights")
 func test_key(code):
  var key=InputEventKey.new()

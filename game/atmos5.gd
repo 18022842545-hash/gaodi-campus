@@ -13,6 +13,7 @@ uniform vec3 disk_tint;
 uniform vec3 sun_dir;
 uniform float compensation;
 uniform float rain=0.;
+uniform float soft_day=0.;
 void sky() {
     vec3 dir=EYEDIR;
     float h=max(dir.y,0.);
@@ -34,7 +35,7 @@ void sky() {
     float lum=smoothstep(.18,1.52,p.g);
     float edge=mix(detail,lum,.21)*smoothstep(.004,.125,h);
     vec3 clouds=mix(cloud_dark,cloud_light,clamp(lum*.67+detail*.33,0.,1.));
-    vec3 color=mix(clr,clouds,edge);
+    vec3 color=mix(clr,clouds,high_color.r<.02?pow(edge,3.3)*.81:edge);
     color+=disk_tint*(.063*c4+.108*c16+.202*c32*c32);
     if (!AT_CUBEMAP_PASS) {
         float s=max(1.-facing,0.);
@@ -43,6 +44,8 @@ void sky() {
     }
     color=mix(color,vec3(.12,.16,.19),smoothstep(.0,.32,-dir.y));
     vec3 overcast=mix(vec3(.69,.785,.887),vec3(.185,.245,.32),clamp(h*1.45,0.,1.))*(.77+.35*lum);
+    vec3 daylight=mix(vec3(.174,.344,.667),vec3(1.43,1.67,1.93),exp(-4.09*h));
+    color=mix(color,(daylight*vec3(.73,.82,.96)+.012*edge+.048*c32)*(AT_CUBEMAP_PASS?.21:1.),soft_day);
     COLOR=mix(color,overcast,rain*.95)*compensation;
 }
 """
@@ -68,16 +71,19 @@ void fragment(){
     vec3 up=VIEW_MATRIX[1].xyz;
     vec3 rippled=mat3(VIEW_MATRIX)*normalize(vec3(slope.x,1.,slope.y));
     NORMAL=rippled;
-    ALBEDO=vec3(.048,.182,.165);
+    // Broad falloff towards the wooded east bank, with wind drifting across the shallows.
+    float east=smoothstep(77.,146.,place.x+4.8*sin(.26*place.y)+3.7*sin(.11*place.x));
+    float eddy=.036*sin(dot(place,vec2(.28,.119))+2.*sin(place.y*.19))+.078*wave.x;
+    ALBEDO=mix(vec3(.179,.159,.084),vec3(.089,.063,.011),east)*(1.+eddy);
     ROUGHNESS=.24;
     METALLIC=.08;
     SPECULAR=.092;
     RIM=planar ? 0.0 : .038;
     RIM_TINT=.53;
-    EMISSION=vec3(.003,.009,.011);
+    EMISSION=vec3(.009,.008,.002);
     if(planar){
         vec2 warp=(rippled-up).xy;
-        vec2 sample_uv=vec2(SCREEN_UV.x,1.-SCREEN_UV.y)+warp*vec2(.021,-.16);
+        vec2 sample_uv=vec2(SCREEN_UV.x,1.-SCREEN_UV.y)+warp*vec2(.019,-.094);
         sample_uv.y+=dot(wave,vec2(.009,.021))+.0016*swell.y;
         vec2 blur=vec2(.00031*wave.x,.0015);
         vec3 lake=texture(reflected_sky,sample_uv).rgb*.5
@@ -85,12 +91,12 @@ void fragment(){
             +.25*texture(reflected_sky,sample_uv-blur).rgb;
         float viewangle=1.-clamp(dot(rippled,VIEW),0.,1.);
         float q=viewangle*viewangle;
-        float fresnel=.083+.46*q*q;
-        EMISSION=lake*lake*vec3(.72,.93,.97)*fresnel;
-        ALBEDO=vec3(.034,.151,.139)*(1.-fresnel);
+        float fresnel=.067+.386*q*q;
+        EMISSION=mix(lake*lake,lake,.32)*vec3(.72,.82,.54)*fresnel;
+        ALBEDO=vec3(.081,.101,.033)*(1.-fresnel);
         ROUGHNESS=.182+.09*rain;
         METALLIC=.032;
-        SPECULAR=.086;
+        SPECULAR=.045;
     }
 }
 """
@@ -105,10 +111,10 @@ void vertex(){
     VERTEX+=vec3(.94,.095,.34)*((wind*.037+ripple*.009)*crown);
 }
 void fragment(){
-    vec3 foliage=COLOR.rgb*vec3(1.01,1.07,1.01);
+    vec3 foliage=COLOR.rgb*vec3(.819,.859,.649);
     ALBEDO=foliage;
     EMISSION=foliage*.052+vec3(.0016,.003,.002);
-    BACKLIGHT=vec3(.225,.32,.15);
+    BACKLIGHT=vec3(.12,.21,.069);
     ROUGHNESS=.84;
     SPECULAR=.07;
 }
@@ -181,7 +187,7 @@ func _process(_dt):
  var daylight=i==0
  var morning=i==1
  var c=[
-  [Vector3(.032,.171,.476),Vector3(.267,.646,1.182),Vector3(.89,1.08,1.23),Vector3(.345,.509,.688),Vector3(1.35,1.476,1.58),Vector3(1.73,1.53,1.24)],
+  [Vector3(.014,.117,.426),Vector3(.045,.341,.96),Vector3(.241,.526,.85),Vector3(.224,.374,.542),Vector3(1.16,1.328,1.54),Vector3(.95,.948,.843)],
   [Vector3(.058,.185,.446),Vector3(.517,.755,1.09),Vector3(1.65,1.11,.789),Vector3(.452,.508,.613),Vector3(1.473,1.313,1.218),Vector3(2.,1.35,.81)],
   [Vector3(.056,.116,.272),Vector3(.462,.336,.418),Vector3(1.72,.622,.258),Vector3(.321,.223,.263),Vector3(1.31,.647,.402),Vector3(2.58,1.11,.433)]
  ][i]

@@ -10,3 +10,8 @@
 *.tscn text eol=lf
 *.godot text eol=lf
 *.json text eol=lf
+*.blend binary
+*.npz binary
+*.glb binary
+*.py text eol=lf
+*.csv text eol=lf

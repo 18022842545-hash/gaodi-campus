@@ -28,8 +28,8 @@ static func dress(a,photo):
  a.sk.add_child(anchor)
  a.prop9=anchor
  for side in [-1.,1.]:
-  var start=Vector3(side*.085,1.412,-.048)
-  var mid=Vector3(side*.084,1.314,-.147)
+  var start=Vector3(side*.082,1.335,.102)
+  var mid=Vector3(side*.088,1.277,.015)
   var end=Vector3(side*(.079 if photo else .013),1.162,-.166)
   for link in [[start,mid],[mid,end]]:
    var length1=link[1].distance_to(link[0])
@@ -53,7 +53,7 @@ static func dress(a,photo):
 
 static func update(a):
  if not a.has("prop9"):return
- a.prop9.transform=Transform3D(Basis(a.sk.get_bone_pose_rotation(1)),a.sk.get_bone_pose_position(1))
+ a.prop9.transform=Transform3D(Basis(a.sk.get_bone_pose_rotation(1)),a.sk.get_bone_pose_position(1))*Transform3D(Basis.IDENTITY,Vector3(0,-.242,-.232))
 
 # Poses use skin matrices about bind-space pivots. Rotate both joint and offset.
 static func bend(sk,bone,hinge,q):
@@ -66,17 +66,20 @@ static func pivot(sk,n,local):
 static func wave(a,side,amount,t):
  var sk=a.sk
  var first=10 if side<0. else 13
- var o=pivot(sk,first,Vector3(.197*side,1.384,0.))
+ var o=pivot(sk,first,Vector3(.278*side,.98,0.))
  var q=Quaternion(Vector3.BACK,side*amount*.97)
  for k in range(first,first+3):bend(sk,k,o,q)
- var el=pivot(sk,first+1,Vector3(.236*side,1.121,0.))
+ var el=pivot(sk,first+1,Vector3(.362*side,.748,0.))
  var up=Quaternion(Vector3.BACK,side*amount*(1.99+.17*sin(t*5.)))*Quaternion(Vector3.RIGHT,-.46*amount)
  for k in range(first+1,first+3):bend(sk,k,el,up)
- var hand=pivot(sk,first+2,Vector3(.246*side,.823,-.042))
+ var helper=16 if side<0. else 17
+ bend(sk,helper,o,q)
+ bend(sk,helper,el,up)
+ var hand=pivot(sk,first+2,Vector3(.371*side,.522,-.032))
  bend(sk,first+2,hand,Quaternion(Vector3.BACK,amount*.17*sin(t*5.)))
 
 static func nod(a,seconds):
  var sk=a.sk
- var o=pivot(sk,2,Vector3(0.,1.461,0.))
+ var o=pivot(sk,2,Vector3(0.,1.084,0.))
  var angle=.047*sin(7.*seconds)*exp(-seconds*.52)
  bend(sk,2,o,Quaternion(Vector3.RIGHT,angle))

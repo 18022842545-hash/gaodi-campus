@@ -1,0 +1,1255 @@
+{
+ "atlas": "textures/tex_text_atlas.png",
+ "atlas_size": [
+  2048,
+  2048
+ ],
+ "fonts": {
+  "msyhbd": "C:/Windows/Fonts/msyhbd.ttc",
+  "msyh": "C:/Windows/Fonts/msyh.ttc"
+ },
+ "tv_texture": "textures/tex_tv_cctv.png",
+ "tv_size": [
+  1024,
+  576
+ ],
+ "regions": {
+  "dish_baifan": [
+   0,
+   0,
+   320,
+   128
+  ],
+  "dish_kongxincai": [
+   320,
+   0,
+   640,
+   128
+  ],
+  "dish_zhengdan": [
+   640,
+   0,
+   960,
+   128
+  ],
+  "dish_fanqiechaodan": [
+   960,
+   0,
+   1280,
+   128
+  ],
+  "dish_jitui": [
+   1280,
+   0,
+   1600,
+   128
+  ],
+  "dish_doufu": [
+   1600,
+   0,
+   1920,
+   128
+  ],
+  "sign_soup": [
+   0,
+   136,
+   320,
+   264
+  ],
+  "sign_handwash": [
+   320,
+   136,
+   640,
+   264
+  ],
+  "sign_dishwash": [
+   640,
+   136,
+   960,
+   264
+  ],
+  "sign_dishreturn": [
+   960,
+   136,
+   1280,
+   264
+  ],
+  "sign_mingchu": [
+   1280,
+   136,
+   1600,
+   264
+  ],
+  "win_1": [
+   0,
+   272,
+   320,
+   388
+  ],
+  "win_2": [
+   320,
+   272,
+   640,
+   388
+  ],
+  "win_3": [
+   640,
+   272,
+   960,
+   388
+  ],
+  "win_4": [
+   960,
+   272,
+   1280,
+   388
+  ],
+  "card_student": [
+   1300,
+   272,
+   1740,
+   532
+  ],
+  "poster_health": [
+   0,
+   560,
+   448,
+   1200
+  ],
+  "poster_snack": [
+   460,
+   560,
+   908,
+   1200
+  ],
+  "poster_mingchu": [
+   920,
+   560,
+   1368,
+   1200
+  ],
+  "poster_menu": [
+   1380,
+   560,
+   1828,
+   1200
+  ],
+  "board_price": [
+   0,
+   1220,
+   640,
+   1740
+  ],
+  "board_duty": [
+   660,
+   1220,
+   1300,
+   1740
+  ],
+  "notice_header": [
+   0,
+   1756,
+   1800,
+   1876
+  ],
+  "banner": [
+   0,
+   1884,
+   1600,
+   2040
+  ]
+ },
+ "atlas_lines": [
+  {
+   "region": "dish_baifan",
+   "text": "白饭",
+   "font": "msyhbd",
+   "size": 68,
+   "x": 160,
+   "y": 64,
+   "anchor": "mm",
+   "fill": "#fff6df",
+   "bg": "#96241a"
+  },
+  {
+   "region": "dish_kongxincai",
+   "text": "炒空心菜",
+   "font": "msyhbd",
+   "size": 58,
+   "x": 480,
+   "y": 64,
+   "anchor": "mm",
+   "fill": "#fff6df",
+   "bg": "#96241a"
+  },
+  {
+   "region": "dish_zhengdan",
+   "text": "蒸蛋",
+   "font": "msyhbd",
+   "size": 68,
+   "x": 800,
+   "y": 64,
+   "anchor": "mm",
+   "fill": "#fff6df",
+   "bg": "#96241a"
+  },
+  {
+   "region": "dish_fanqiechaodan",
+   "text": "番茄炒蛋",
+   "font": "msyhbd",
+   "size": 58,
+   "x": 1120,
+   "y": 64,
+   "anchor": "mm",
+   "fill": "#fff6df",
+   "bg": "#96241a"
+  },
+  {
+   "region": "dish_jitui",
+   "text": "卤鸡腿",
+   "font": "msyhbd",
+   "size": 68,
+   "x": 1440,
+   "y": 64,
+   "anchor": "mm",
+   "fill": "#fff6df",
+   "bg": "#96241a"
+  },
+  {
+   "region": "dish_doufu",
+   "text": "红烧豆腐",
+   "font": "msyhbd",
+   "size": 58,
+   "x": 1760,
+   "y": 64,
+   "anchor": "mm",
+   "fill": "#fff6df",
+   "bg": "#96241a"
+  },
+  {
+   "region": "sign_soup",
+   "text": "免费例汤",
+   "font": "msyhbd",
+   "size": 60,
+   "x": 160,
+   "y": 200,
+   "anchor": "mm",
+   "fill": "#fffdf5",
+   "bg": "#1d5943"
+  },
+  {
+   "region": "sign_handwash",
+   "text": "洗手池",
+   "font": "msyhbd",
+   "size": 76,
+   "x": 480,
+   "y": 200,
+   "anchor": "mm",
+   "fill": "#fffdf5",
+   "bg": "#1d5943"
+  },
+  {
+   "region": "sign_dishwash",
+   "text": "洗碗槽",
+   "font": "msyhbd",
+   "size": 76,
+   "x": 800,
+   "y": 200,
+   "anchor": "mm",
+   "fill": "#fffdf5",
+   "bg": "#1d5943"
+  },
+  {
+   "region": "sign_dishreturn",
+   "text": "残食回收",
+   "font": "msyhbd",
+   "size": 60,
+   "x": 1120,
+   "y": 200,
+   "anchor": "mm",
+   "fill": "#fffdf5",
+   "bg": "#1d5943"
+  },
+  {
+   "region": "sign_mingchu",
+   "text": "明厨亮灶",
+   "font": "msyhbd",
+   "size": 60,
+   "x": 1440,
+   "y": 200,
+   "anchor": "mm",
+   "fill": "#fffdf5",
+   "bg": "#1d5943"
+  },
+  {
+   "region": "win_1",
+   "text": "窗口 1",
+   "font": "msyhbd",
+   "size": 60,
+   "x": 160,
+   "y": 330,
+   "anchor": "mm",
+   "fill": "#fff6df",
+   "bg": "#73281d"
+  },
+  {
+   "region": "win_2",
+   "text": "窗口 2",
+   "font": "msyhbd",
+   "size": 60,
+   "x": 480,
+   "y": 330,
+   "anchor": "mm",
+   "fill": "#fff6df",
+   "bg": "#73281d"
+  },
+  {
+   "region": "win_3",
+   "text": "窗口 3",
+   "font": "msyhbd",
+   "size": 60,
+   "x": 800,
+   "y": 330,
+   "anchor": "mm",
+   "fill": "#fff6df",
+   "bg": "#73281d"
+  },
+  {
+   "region": "win_4",
+   "text": "窗口 4",
+   "font": "msyhbd",
+   "size": 60,
+   "x": 1120,
+   "y": 330,
+   "anchor": "mm",
+   "fill": "#fff6df",
+   "bg": "#73281d"
+  },
+  {
+   "region": "card_student",
+   "text": "校园饭卡",
+   "font": "msyhbd",
+   "size": 56,
+   "x": 1328,
+   "y": 348,
+   "anchor": "lm",
+   "fill": "#ffffff",
+   "bg": "#1e8075"
+  },
+  {
+   "region": "card_student",
+   "text": "抱朴园饭堂",
+   "font": "msyh",
+   "size": 26,
+   "x": 1330,
+   "y": 420,
+   "anchor": "lm",
+   "fill": "#e8fff9",
+   "bg": "#1e8075"
+  },
+  {
+   "region": "card_student",
+   "text": "NO. 0000",
+   "font": "msyhbd",
+   "size": 28,
+   "x": 1330,
+   "y": 474,
+   "anchor": "lm",
+   "fill": "#ffffff",
+   "bg": "#1e8075"
+  },
+  {
+   "region": "poster_health",
+   "text": "健康教育宣传栏",
+   "font": "msyhbd",
+   "size": 38,
+   "x": 224,
+   "y": 620,
+   "anchor": "mm",
+   "fill": "#ffffff",
+   "bg": "#2d7858"
+  },
+  {
+   "region": "poster_health",
+   "text": "健康生活 · 从小事做起",
+   "font": "msyhbd",
+   "size": 24,
+   "x": 224,
+   "y": 710,
+   "anchor": "mm",
+   "fill": "#2d7858",
+   "bg": "#faf6ec"
+  },
+  {
+   "region": "poster_health",
+   "text": "勤洗手 · 常通风",
+   "font": "msyhbd",
+   "size": 25,
+   "x": 62,
+   "y": 788,
+   "anchor": "lm",
+   "fill": "#33352f",
+   "bg": "#faf6ec"
+  },
+  {
+   "region": "poster_health",
+   "text": "不喝生水 · 留意保质期",
+   "font": "msyh",
+   "size": 25,
+   "x": 62,
+   "y": 852,
+   "anchor": "lm",
+   "fill": "#33352f",
+   "bg": "#faf6ec"
+  },
+  {
+   "region": "poster_health",
+   "text": "平衡膳食 · 适量运动",
+   "font": "msyh",
+   "size": 25,
+   "x": 62,
+   "y": 916,
+   "anchor": "lm",
+   "fill": "#33352f",
+   "bg": "#faf6ec"
+  },
+  {
+   "region": "poster_health",
+   "text": "规律作息 · 充足睡眠",
+   "font": "msyh",
+   "size": 25,
+   "x": 62,
+   "y": 980,
+   "anchor": "lm",
+   "fill": "#33352f",
+   "bg": "#faf6ec"
+  },
+  {
+   "region": "poster_health",
+   "text": "身体不适及时报告",
+   "font": "msyh",
+   "size": 25,
+   "x": 62,
+   "y": 1044,
+   "anchor": "lm",
+   "fill": "#33352f",
+   "bg": "#faf6ec"
+  },
+  {
+   "region": "poster_health",
+   "text": "校园健康宣传 · 一楼",
+   "font": "msyh",
+   "size": 20,
+   "x": 224,
+   "y": 1150,
+   "anchor": "mm",
+   "fill": "#6b7a72",
+   "bg": "#faf6ec"
+  },
+  {
+   "region": "poster_snack",
+   "text": "自制点心展示栏",
+   "font": "msyhbd",
+   "size": 38,
+   "x": 684,
+   "y": 620,
+   "anchor": "mm",
+   "fill": "#ffffff",
+   "bg": "#ba531f"
+  },
+  {
+   "region": "poster_snack",
+   "text": "手工制作 · 每日新鲜供应",
+   "font": "msyhbd",
+   "size": 23,
+   "x": 684,
+   "y": 708,
+   "anchor": "mm",
+   "fill": "#ba531f",
+   "bg": "#faf6ec"
+  },
+  {
+   "region": "poster_snack",
+   "text": "糯米鸡",
+   "font": "msyhbd",
+   "size": 27,
+   "x": 584,
+   "y": 780,
+   "anchor": "mm",
+   "fill": "#783812",
+   "bg": "#fff2de"
+  },
+  {
+   "region": "poster_snack",
+   "text": "马拉糕",
+   "font": "msyhbd",
+   "size": 27,
+   "x": 784,
+   "y": 780,
+   "anchor": "mm",
+   "fill": "#783812",
+   "bg": "#fff2de"
+  },
+  {
+   "region": "poster_snack",
+   "text": "豆沙包",
+   "font": "msyhbd",
+   "size": 27,
+   "x": 584,
+   "y": 854,
+   "anchor": "mm",
+   "fill": "#783812",
+   "bg": "#fff2de"
+  },
+  {
+   "region": "poster_snack",
+   "text": "蛋挞",
+   "font": "msyhbd",
+   "size": 27,
+   "x": 784,
+   "y": 854,
+   "anchor": "mm",
+   "fill": "#783812",
+   "bg": "#fff2de"
+  },
+  {
+   "region": "poster_snack",
+   "text": "葱油饼",
+   "font": "msyhbd",
+   "size": 27,
+   "x": 584,
+   "y": 928,
+   "anchor": "mm",
+   "fill": "#783812",
+   "bg": "#fff2de"
+  },
+  {
+   "region": "poster_snack",
+   "text": "南瓜饼",
+   "font": "msyhbd",
+   "size": 27,
+   "x": 784,
+   "y": 928,
+   "anchor": "mm",
+   "fill": "#783812",
+   "bg": "#fff2de"
+  },
+  {
+   "region": "poster_snack",
+   "text": "每周轮换 · 按需选取",
+   "font": "msyhbd",
+   "size": 24,
+   "x": 684,
+   "y": 1028,
+   "anchor": "mm",
+   "fill": "#ba531f",
+   "bg": "#faf6ec"
+  },
+  {
+   "region": "poster_snack",
+   "text": "文明取餐 · 请勿浪费",
+   "font": "msyh",
+   "size": 21,
+   "x": 684,
+   "y": 1096,
+   "anchor": "mm",
+   "fill": "#5c5148",
+   "bg": "#faf6ec"
+  },
+  {
+   "region": "poster_snack",
+   "text": "抱朴园饭堂 · 一楼",
+   "font": "msyh",
+   "size": 21,
+   "x": 684,
+   "y": 1150,
+   "anchor": "mm",
+   "fill": "#966646",
+   "bg": "#faf6ec"
+  },
+  {
+   "region": "poster_mingchu",
+   "text": "明厨亮灶",
+   "font": "msyhbd",
+   "size": 40,
+   "x": 1144,
+   "y": 620,
+   "anchor": "mm",
+   "fill": "#ffffff",
+   "bg": "#1f5a85"
+  },
+  {
+   "region": "poster_mingchu",
+   "text": "后厨操作 · 实时公开",
+   "font": "msyhbd",
+   "size": 25,
+   "x": 1144,
+   "y": 710,
+   "anchor": "mm",
+   "fill": "#1f5a85",
+   "bg": "#faf6ec"
+  },
+  {
+   "region": "poster_mingchu",
+   "text": "后厨加工全程可视化",
+   "font": "msyh",
+   "size": 25,
+   "x": 982,
+   "y": 788,
+   "anchor": "lm",
+   "fill": "#2f3a42",
+   "bg": "#faf6ec"
+  },
+  {
+   "region": "poster_mingchu",
+   "text": "大厅电视同步播放画面",
+   "font": "msyh",
+   "size": 25,
+   "x": 982,
+   "y": 844,
+   "anchor": "lm",
+   "fill": "#2f3a42",
+   "bg": "#faf6ec"
+  },
+  {
+   "region": "poster_mingchu",
+   "text": "洗切炒烹分区规范操作",
+   "font": "msyh",
+   "size": 25,
+   "x": 982,
+   "y": 900,
+   "anchor": "lm",
+   "fill": "#2f3a42",
+   "bg": "#faf6ec"
+  },
+  {
+   "region": "poster_mingchu",
+   "text": "欢迎师生共同监督",
+   "font": "msyh",
+   "size": 25,
+   "x": 982,
+   "y": 956,
+   "anchor": "lm",
+   "fill": "#2f3a42",
+   "bg": "#faf6ec"
+  },
+  {
+   "region": "poster_mingchu",
+   "text": "看得见的后厨",
+   "font": "msyhbd",
+   "size": 26,
+   "x": 1144,
+   "y": 1058,
+   "anchor": "mm",
+   "fill": "#1f5a85",
+   "bg": "#e8f1f7"
+  },
+  {
+   "region": "poster_mingchu",
+   "text": "吃得更放心",
+   "font": "msyhbd",
+   "size": 26,
+   "x": 1144,
+   "y": 1096,
+   "anchor": "mm",
+   "fill": "#1f5a85",
+   "bg": "#e8f1f7"
+  },
+  {
+   "region": "poster_mingchu",
+   "text": "共同守护饮食安全",
+   "font": "msyh",
+   "size": 21,
+   "x": 1144,
+   "y": 1155,
+   "anchor": "mm",
+   "fill": "#4f6a7d",
+   "bg": "#faf6ec"
+  },
+  {
+   "region": "poster_menu",
+   "text": "今日家常菜",
+   "font": "msyhbd",
+   "size": 40,
+   "x": 1604,
+   "y": 620,
+   "anchor": "mm",
+   "fill": "#ffffff",
+   "bg": "#75291d"
+  },
+  {
+   "region": "poster_menu",
+   "text": "荤素搭配 · 营养均衡",
+   "font": "msyhbd",
+   "size": 25,
+   "x": 1604,
+   "y": 710,
+   "anchor": "mm",
+   "fill": "#75291d",
+   "bg": "#faf6ec"
+  },
+  {
+   "region": "poster_menu",
+   "text": "白饭",
+   "font": "msyhbd",
+   "size": 26,
+   "x": 1504,
+   "y": 774,
+   "anchor": "mm",
+   "fill": "#5a2a18",
+   "bg": "#f7ece1"
+  },
+  {
+   "region": "poster_menu",
+   "text": "炒空心菜",
+   "font": "msyhbd",
+   "size": 26,
+   "x": 1704,
+   "y": 774,
+   "anchor": "mm",
+   "fill": "#5a2a18",
+   "bg": "#f7ece1"
+  },
+  {
+   "region": "poster_menu",
+   "text": "蒸蛋",
+   "font": "msyhbd",
+   "size": 26,
+   "x": 1504,
+   "y": 842,
+   "anchor": "mm",
+   "fill": "#5a2a18",
+   "bg": "#f7ece1"
+  },
+  {
+   "region": "poster_menu",
+   "text": "番茄炒蛋",
+   "font": "msyhbd",
+   "size": 26,
+   "x": 1704,
+   "y": 842,
+   "anchor": "mm",
+   "fill": "#5a2a18",
+   "bg": "#f7ece1"
+  },
+  {
+   "region": "poster_menu",
+   "text": "卤鸡腿",
+   "font": "msyhbd",
+   "size": 26,
+   "x": 1504,
+   "y": 910,
+   "anchor": "mm",
+   "fill": "#5a2a18",
+   "bg": "#f7ece1"
+  },
+  {
+   "region": "poster_menu",
+   "text": "红烧豆腐",
+   "font": "msyhbd",
+   "size": 26,
+   "x": 1704,
+   "y": 910,
+   "anchor": "mm",
+   "fill": "#5a2a18",
+   "bg": "#f7ece1"
+  },
+  {
+   "region": "poster_menu",
+   "text": "例汤：紫菜蛋花汤（免费）",
+   "font": "msyhbd",
+   "size": 23,
+   "x": 1604,
+   "y": 1018,
+   "anchor": "mm",
+   "fill": "#2e6b4a",
+   "bg": "#faf6ec"
+  },
+  {
+   "region": "poster_menu",
+   "text": "自带不锈钢饭盒 · 文明排队",
+   "font": "msyh",
+   "size": 22,
+   "x": 1604,
+   "y": 1062,
+   "anchor": "mm",
+   "fill": "#4a3b34",
+   "bg": "#faf6ec"
+  },
+  {
+   "region": "poster_menu",
+   "text": "抱朴园饭堂 · 一楼大厅",
+   "font": "msyhbd",
+   "size": 25,
+   "x": 1604,
+   "y": 1126,
+   "anchor": "mm",
+   "fill": "#75291d",
+   "bg": "#faf6ec"
+  },
+  {
+   "region": "board_price",
+   "text": "一楼窗口菜品价目牌",
+   "font": "msyhbd",
+   "size": 42,
+   "x": 320,
+   "y": 1274,
+   "anchor": "mm",
+   "fill": "#fff4d6",
+   "bg": "#85261c"
+  },
+  {
+   "region": "board_price",
+   "text": "白饭",
+   "font": "msyhbd",
+   "size": 30,
+   "x": 42,
+   "y": 1370,
+   "anchor": "lm",
+   "fill": "#2f2a24",
+   "bg": "#f3eee2"
+  },
+  {
+   "region": "board_price",
+   "text": "1.0 元 / 份",
+   "font": "msyhbd",
+   "size": 28,
+   "x": 306,
+   "y": 1370,
+   "anchor": "rm",
+   "fill": "#96281c",
+   "bg": "#f3eee2"
+  },
+  {
+   "region": "board_price",
+   "text": "炒空心菜",
+   "font": "msyhbd",
+   "size": 30,
+   "x": 338,
+   "y": 1370,
+   "anchor": "lm",
+   "fill": "#2f2a24",
+   "bg": "#f3eee2"
+  },
+  {
+   "region": "board_price",
+   "text": "2.5 元 / 份",
+   "font": "msyhbd",
+   "size": 28,
+   "x": 602,
+   "y": 1370,
+   "anchor": "rm",
+   "fill": "#96281c",
+   "bg": "#f3eee2"
+  },
+  {
+   "region": "board_price",
+   "text": "蒸蛋",
+   "font": "msyhbd",
+   "size": 30,
+   "x": 42,
+   "y": 1448,
+   "anchor": "lm",
+   "fill": "#2f2a24",
+   "bg": "#fcfaf2"
+  },
+  {
+   "region": "board_price",
+   "text": "3.0 元 / 份",
+   "font": "msyhbd",
+   "size": 28,
+   "x": 306,
+   "y": 1448,
+   "anchor": "rm",
+   "fill": "#96281c",
+   "bg": "#fcfaf2"
+  },
+  {
+   "region": "board_price",
+   "text": "红烧豆腐",
+   "font": "msyhbd",
+   "size": 30,
+   "x": 338,
+   "y": 1448,
+   "anchor": "lm",
+   "fill": "#2f2a24",
+   "bg": "#fcfaf2"
+  },
+  {
+   "region": "board_price",
+   "text": "3.0 元 / 份",
+   "font": "msyhbd",
+   "size": 28,
+   "x": 602,
+   "y": 1448,
+   "anchor": "rm",
+   "fill": "#96281c",
+   "bg": "#fcfaf2"
+  },
+  {
+   "region": "board_price",
+   "text": "番茄炒蛋",
+   "font": "msyhbd",
+   "size": 30,
+   "x": 42,
+   "y": 1526,
+   "anchor": "lm",
+   "fill": "#2f2a24",
+   "bg": "#f3eee2"
+  },
+  {
+   "region": "board_price",
+   "text": "4.0 元 / 份",
+   "font": "msyhbd",
+   "size": 28,
+   "x": 306,
+   "y": 1526,
+   "anchor": "rm",
+   "fill": "#96281c",
+   "bg": "#f3eee2"
+  },
+  {
+   "region": "board_price",
+   "text": "卤鸡腿",
+   "font": "msyhbd",
+   "size": 30,
+   "x": 338,
+   "y": 1526,
+   "anchor": "lm",
+   "fill": "#2f2a24",
+   "bg": "#f3eee2"
+  },
+  {
+   "region": "board_price",
+   "text": "5.5 元 / 份",
+   "font": "msyhbd",
+   "size": 28,
+   "x": 602,
+   "y": 1526,
+   "anchor": "rm",
+   "fill": "#96281c",
+   "bg": "#f3eee2"
+  },
+  {
+   "region": "board_price",
+   "text": "每日例汤",
+   "font": "msyhbd",
+   "size": 30,
+   "x": 42,
+   "y": 1604,
+   "anchor": "lm",
+   "fill": "#2f2a24",
+   "bg": "#fcfaf2"
+  },
+  {
+   "region": "board_price",
+   "text": "免费供应",
+   "font": "msyhbd",
+   "size": 28,
+   "x": 306,
+   "y": 1604,
+   "anchor": "rm",
+   "fill": "#96281c",
+   "bg": "#fcfaf2"
+  },
+  {
+   "region": "board_price",
+   "text": "加饭",
+   "font": "msyhbd",
+   "size": 30,
+   "x": 338,
+   "y": 1604,
+   "anchor": "lm",
+   "fill": "#2f2a24",
+   "bg": "#fcfaf2"
+  },
+  {
+   "region": "board_price",
+   "text": "0.5 元 / 勺",
+   "font": "msyhbd",
+   "size": 28,
+   "x": 602,
+   "y": 1604,
+   "anchor": "rm",
+   "fill": "#96281c",
+   "bg": "#fcfaf2"
+  },
+  {
+   "region": "board_price",
+   "text": "明码标价 · 刷卡结算 · 按需打菜请勿浪费",
+   "font": "msyh",
+   "size": 23,
+   "x": 320,
+   "y": 1700,
+   "anchor": "mm",
+   "fill": "#5e5044",
+   "bg": "#fcfaf2"
+  },
+  {
+   "region": "board_duty",
+   "text": "饭堂卫生值日表",
+   "font": "msyhbd",
+   "size": 42,
+   "x": 980,
+   "y": 1274,
+   "anchor": "mm",
+   "fill": "#ffffff",
+   "bg": "#215e46"
+  },
+  {
+   "region": "board_duty",
+   "text": "周一",
+   "font": "msyhbd",
+   "size": 28,
+   "x": 706,
+   "y": 1362,
+   "anchor": "lm",
+   "fill": "#1e5942",
+   "bg": "#edf4ef"
+  },
+  {
+   "region": "board_duty",
+   "text": "第一值日组",
+   "font": "msyhbd",
+   "size": 26,
+   "x": 808,
+   "y": 1362,
+   "anchor": "lm",
+   "fill": "#2e3632",
+   "bg": "#edf4ef"
+  },
+  {
+   "region": "board_duty",
+   "text": "桌面擦拭 · 窗台保洁",
+   "font": "msyh",
+   "size": 24,
+   "x": 972,
+   "y": 1362,
+   "anchor": "lm",
+   "fill": "#47544c",
+   "bg": "#edf4ef"
+  },
+  {
+   "region": "board_duty",
+   "text": "周二",
+   "font": "msyhbd",
+   "size": 28,
+   "x": 706,
+   "y": 1424,
+   "anchor": "lm",
+   "fill": "#1e5942",
+   "bg": "#f9fbf8"
+  },
+  {
+   "region": "board_duty",
+   "text": "第二值日组",
+   "font": "msyhbd",
+   "size": 26,
+   "x": 808,
+   "y": 1424,
+   "anchor": "lm",
+   "fill": "#2e3632",
+   "bg": "#f9fbf8"
+  },
+  {
+   "region": "board_duty",
+   "text": "过道清扫 · 汤台整理",
+   "font": "msyh",
+   "size": 24,
+   "x": 972,
+   "y": 1424,
+   "anchor": "lm",
+   "fill": "#47544c",
+   "bg": "#f9fbf8"
+  },
+  {
+   "region": "board_duty",
+   "text": "周三",
+   "font": "msyhbd",
+   "size": 28,
+   "x": 706,
+   "y": 1486,
+   "anchor": "lm",
+   "fill": "#1e5942",
+   "bg": "#edf4ef"
+  },
+  {
+   "region": "board_duty",
+   "text": "第三值日组",
+   "font": "msyhbd",
+   "size": 26,
+   "x": 808,
+   "y": 1486,
+   "anchor": "lm",
+   "fill": "#2e3632",
+   "bg": "#edf4ef"
+  },
+  {
+   "region": "board_duty",
+   "text": "餐桌归位 · 残食台检查",
+   "font": "msyh",
+   "size": 24,
+   "x": 972,
+   "y": 1486,
+   "anchor": "lm",
+   "fill": "#47544c",
+   "bg": "#edf4ef"
+  },
+  {
+   "region": "board_duty",
+   "text": "周四",
+   "font": "msyhbd",
+   "size": 28,
+   "x": 706,
+   "y": 1548,
+   "anchor": "lm",
+   "fill": "#1e5942",
+   "bg": "#f9fbf8"
+  },
+  {
+   "region": "board_duty",
+   "text": "第四值日组",
+   "font": "msyhbd",
+   "size": 26,
+   "x": 808,
+   "y": 1548,
+   "anchor": "lm",
+   "fill": "#2e3632",
+   "bg": "#f9fbf8"
+  },
+  {
+   "region": "board_duty",
+   "text": "地面防滑 · 洗手池保洁",
+   "font": "msyh",
+   "size": 24,
+   "x": 972,
+   "y": 1548,
+   "anchor": "lm",
+   "fill": "#47544c",
+   "bg": "#f9fbf8"
+  },
+  {
+   "region": "board_duty",
+   "text": "周五",
+   "font": "msyhbd",
+   "size": 28,
+   "x": 706,
+   "y": 1610,
+   "anchor": "lm",
+   "fill": "#1e5942",
+   "bg": "#edf4ef"
+  },
+  {
+   "region": "board_duty",
+   "text": "第五值日组",
+   "font": "msyhbd",
+   "size": 26,
+   "x": 808,
+   "y": 1610,
+   "anchor": "lm",
+   "fill": "#2e3632",
+   "bg": "#edf4ef"
+  },
+  {
+   "region": "board_duty",
+   "text": "全域大扫 · 窗框擦拭",
+   "font": "msyh",
+   "size": 24,
+   "x": 972,
+   "y": 1610,
+   "anchor": "lm",
+   "fill": "#47544c",
+   "bg": "#edf4ef"
+  },
+  {
+   "region": "board_duty",
+   "text": "就餐后自觉清理残食 · 保持饭堂整洁",
+   "font": "msyh",
+   "size": 23,
+   "x": 980,
+   "y": 1700,
+   "anchor": "mm",
+   "fill": "#2f5745",
+   "bg": "#f9fbf8"
+  },
+  {
+   "region": "notice_header",
+   "text": "抱朴园饭堂 · 一楼大厅",
+   "font": "msyhbd",
+   "size": 72,
+   "x": 900,
+   "y": 1816,
+   "anchor": "mm",
+   "fill": "#f5d67a",
+   "bg": "#75281c"
+  },
+  {
+   "region": "banner",
+   "text": "珍惜粮食   光盘行动",
+   "font": "msyhbd",
+   "size": 86,
+   "x": 800,
+   "y": 1962,
+   "anchor": "mm",
+   "fill": "#fff3d6",
+   "bg": "#a6241d"
+  }
+ ],
+ "tv_lines": [
+  {
+   "region": "tv_top",
+   "text": "后厨实时画面",
+   "font": "msyhbd",
+   "size": 30,
+   "x": 46,
+   "y": 29,
+   "anchor": "lm",
+   "fill": "#f5f8fa",
+   "bg": "#141d22"
+  },
+  {
+   "region": "tv_top",
+   "text": "明厨亮灶 · 直播中",
+   "font": "msyhbd",
+   "size": 26,
+   "x": 1008,
+   "y": 29,
+   "anchor": "rm",
+   "fill": "#f5d67a",
+   "bg": "#141d22"
+  },
+  {
+   "region": "tv_bottom",
+   "text": "抱朴园饭堂后厨",
+   "font": "msyhbd",
+   "size": 26,
+   "x": 20,
+   "y": 515,
+   "anchor": "lm",
+   "fill": "#f5f8fa",
+   "bg": "#141d22"
+  },
+  {
+   "region": "tv_bottom",
+   "text": "后厨操作实时直播",
+   "font": "msyh",
+   "size": 24,
+   "x": 512,
+   "y": 515,
+   "anchor": "mm",
+   "fill": "#9fe3d6",
+   "bg": "#141d22"
+  },
+  {
+   "region": "tv_bottom",
+   "text": "12:05:36",
+   "font": "msyh",
+   "size": 24,
+   "x": 1004,
+   "y": 515,
+   "anchor": "rm",
+   "fill": "#f5f8fa",
+   "bg": "#141d22"
+  }
+ ]
+}

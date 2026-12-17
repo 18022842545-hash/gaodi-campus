@@ -1,29 +1,46 @@
-# 重返茂名一中 · 放学以后
+# 重返茂名一中 · 晴日校园
 
-**高地校区 · 第十四版**　｜　Windows x64　｜　Godot 4.4.1　｜　单人漫游与 2–8 人同游测试
+**高地校区 · 校服奶蛙 · 第 23 版**　｜　Godot 4.4.1　｜　Windows x64
 
-从博学广场跑到学海，拉开教室的窗帘，坐下来读一会儿书，或者约几位同学比一场校园定向赛。可以自己出赛道，也可以给游戏里的同学写一段台词。
+上课铃响了。你可以冲回教室，也可以跟同学溜去广播站。要是刚好撞上严主任，先想好怎么解释。
 
-本项目由爱好者创作，与学校无隶属关系。场景参考公开资料，部分建筑、室内、地形和道路经过模拟。人物、取餐点、报警及巡逻情节均为虚构。游戏不能用作实地导航或现实管理情况的依据。
+[**下载 Windows 游戏**](https://github.com/18022842545-hash/gaodi-campus/releases/download/v23.0.0/GaodiCampus-v23.0.0-Windows-x64.zip)　·　[**149 张原尺寸图片**](https://github.com/18022842545-hash/gaodi-campus/releases/download/v23.0.0/GaodiCampus-v23.0.0-Images.zip)　·　[**10 个 Blender 工程**](https://github.com/18022842545-hash/gaodi-campus/releases/download/v23.0.0/GaodiCampus-v23.0.0-Blender.zip)　·　[版本与校验值](https://github.com/18022842545-hash/gaodi-campus/releases/tag/v23.0.0)
 
-![游戏实机画面，博学广场定向赛](docs/race.png)
+![《笑场》里的九位角色在图书馆前，Godot 实机画面](docs/gallery/cast.png)
 
-## 我想玩
+## 从师陶苑出发
 
-在仓库主页打开 **Releases → 最新版本**，下载 **GaodiCampus-v14-Windows-x64.zip**，完整解压后双击 **GaodiCampus.exe**。保留旁边的 mods 文件夹。GitHub 自动附带的 Source code 压缩包供开发使用。游戏用本机显卡绘制，按 F8 可切换省电模式。
+完整解压 Windows 压缩包，双击 **GaodiCampus.exe**。保留旁边的 mods 文件夹。进游戏后从师陶苑东门出发。想看奶蛙动作，先按 **F2** 回主菜单，再按 **F3**。按 Tab 换同学，按回车回菜单。
 
 | 想做什么 | 操作 |
 | --- | --- |
-| 玩剧情 | 主菜单按 1。空格互动，Tab 打开手记 |
-| 进教室 | 主菜单按 2 进入博学 201。WASD 走动，鼠标转向，E 开关门，F 坐下，O 开合窗帘，M 选教室 |
-| 逛图书馆 | 漫游时按 I，R 打开书，方向键翻页，B 夹书签，J 跳回书签 |
-| 听玩家写的故事 | 在教室或馆内靠近能交谈的同学，面向对方按空格，选「听一封校园来信」 |
-| 看校园和街景 | 主菜单按 3。F7 切换机位，V 落地，T 换时段，F9 切换阵雨 |
-| 骑车巡逻 | 主菜单按 4。W 加速，A/D 转向，S 刹车，靠近目标按 E 或空格，F5 退出 |
-| 和朋友玩 | 主菜单按 5 或漫游时按 F10。[同一网络及蓝盾联机步骤](docs/联机.md) |
-| 跑定向赛 | 漫游时 Shift + F4 换路线，F4 发起。朋友按 F4 报名，01 号再按 F4 开跑 |
+| 走进八人宿舍 | WASD 走向玻璃门，鼠标看方向。E 进楼，J 进入八人间。穿过宿舍到阳台，J 返回，X 出楼 |
+| 去饭堂和教学楼 | G 选场馆，L 查楼层和房间，F 切换公共区与走廊。教学楼里用 E 开门，M 看教室地图 |
+| 玩《笑场》 | F2 后按 6。跟着铃声过一天，选择上课、迟到、旷课或早退。Esc 暂停 |
+| 玩《画外的你》 | F2 后按 1。空格互动，Tab 查看手记 |
+| 骑车巡逻 | 在室外按 F5，W 加速，A/D 转向，S 刹车，靠近目标按 E 或空格 |
+| 看南门街景 | F6 去海心路。T 换时段，F9 切换阵雨，F8 切换画质，H 隐藏界面 |
+| 和朋友跑定向赛 | F10 打开同游，Shift + F4 换路线，F4 发起或报名。[联机步骤](docs/联机.md) |
 
-![游戏主菜单](docs/menu.png)
+| 课堂传纸条 | 迟到碰上主任 |
+| --- | --- |
+| ![教室](docs/gallery/class.png) | ![迟到](docs/gallery/late.png) |
+| **八人间** | **抱朴园饭堂** |
+| ![宿舍与风扇](docs/gallery/dorm.png) | ![圆厅饭堂](docs/gallery/canteen.png) |
+
+以上是 Godot 实机画面。当前有 9 排教学楼、225 间教室，以及 16 处场馆的 28 个入口。场馆通过门口切换室内，部分房间共用样板。门卫岗亭和远景楼群未开放，南门店摊只能参观。《笑场》目前做到校园一天。
+
+## 师陶苑和全校的 Blender 工程
+
+![师陶苑，Blender Cycles 离线渲染，首版光影复原验证](docs/gallery/shitao.png)
+
+上图是首版光影的 1080p 重建验证图。下载[完整图集](https://github.com/18022842545-hash/gaodi-campus/releases/download/v23.0.0/GaodiCampus-v23.0.0-Images.zip)后打开「01-校园渲染」可看首版 **3840 × 2160、16 位 PNG**。同机位也有 [Godot 游戏实机图](docs/gallery/gate.png)。
+
+| 高地校区全景 · Blender | 博学广场 · Blender |
+| --- | --- |
+| ![全景](docs/gallery/campus.png) | ![广场](docs/gallery/plaza.png) |
+
+[查看完整图片清单](docs/gallery/images.csv)　·　[建模脚本、贴图和重建方法](blender/README.md)　·　[奶蛙大笑特写](docs/gallery/laugh.png)　·　[游戏主菜单](docs/menu.png)
 
 ## 我想加玩法
 
@@ -37,6 +54,8 @@
 
 本版支持朋友自建房间。仓库没有常驻游戏服。定向赛的路线、站点进度、计时和名次由房间同步。剧情、巡逻目标与奖励、到访和读书存档仍各自保留。房间适合互相信任的几个人测试。
 
-## 许可和资料
+## 项目说明与许可
 
-原创代码和自制资源使用 [MIT 许可](LICENSE)。第三方内容保留原有许可。地图数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，按 ODbL 1.0 提供。地形、植被、引擎及授权范围见[资料与许可](credits/README.md)。
+这是以茂名市第一中学高地校区为背景的非官方同人作品。建筑、道路和室内布局含推测，游戏中的人物与事件均属虚构。开源版使用独立存档 GaodiCampus23Open。
+
+项目原创代码和可授权的自制资源按 [MIT](LICENSE) 提供。第三方角色形象不包含在 MIT 授权范围内。地图数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，适用 ODbL 1.0。奶蛙、动捕、模型、地形与引擎的具体来源见[资料与许可](credits/README.md)。

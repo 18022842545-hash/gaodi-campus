@@ -1,16 +1,16 @@
 extends Node3D
 const PROP=preload("res://cast9.gd")
 const UI=preload("res://panel11.gd")
-const SPOTS=[
- ["广场南侧",-30.,-46.],["学海西路",6.,-31.],
- ["南门东侧",-4.,-141.],["礼堂东路",-62.,-113.],
- ["林荫道口",-61.,-28.],["南门西侧",-40.,-144.]]
-const MAP="res://routes11.json"
+const B=preload("res://boundary17.gd")
+var SPOTS
 var field
-var routes
+var transfer=preload("res://handoff17.gd").new()
+var locals=[]
+var focus=null
+var zoom=false
+var shadow_before=0.
+var allow_pair=true
 const ORIGIN=Vector2(-28.,-72.)
-const GOLD="f7d078"
-const BLACK="192831"
 var g
 var panel=UI.new()
 var active=false
@@ -62,9 +62,8 @@ var hold=0.
 var rearview=false
 func setup(game):
  g=game
- var guide=JSON.parse_string(FileAccess.get_file_as_string(MAP))
- field=guide.field
- routes=guide.routes
+ SPOTS=g.boundary17.data.spots
+ field=g.boundary17.data.field
  for stem in g.saplings:
   var x=floori(stem.x/8.)
   for idx in range(x-1,x+2):
@@ -84,17 +83,17 @@ func load_wallet():
   var filename=ledger.path_join("patrol11_%d.json"%j)
   if not FileAccess.file_exists(filename):continue
   var value=JSON.parse_string(FileAccess.get_file_as_string(filename))
-  if value is Dictionary and value.get("count") is float and value.get("count")>=0 and value.count<=999999 and value.get("yuan")==2*value.count and value.get("meals")==value.count and value.get("best") is float:
+  if value is Dictionary and value.get("count") is float and value.get("count")>=0 and value.count<=999999 and value.get("yuan")==2*value.count and value.get("meals")==value.count and value.get("best17",0.) is float:
    if value.count>best:
     best=int(value.count)
     caught=best
-    record=clampi(int(value.best),0,best)
+    record=clampi(int(value.get("best17",0)),0,best)
 func save_wallet():
  if ledger=="" or g.verify:return
  var file=FileAccess.open(ledger.path_join("patrol11_%d.json"%(caught%2)),FileAccess.WRITE)
  written=file!=null
  if file:
-  file.store_string(JSON.stringify({"count":caught,"yuan":2*caught,"meals":caught,"best":record}))
+  file.store_string(JSON.stringify({"count":caught,"yuan":2*caught,"meals":caught,"best17":record}))
   file.flush()
   written=file.get_error()==OK
   file.close()
@@ -155,7 +154,7 @@ func model():
  spot.spot_range=12.
  spot.light_color=Color("ffedc8")
  spot.light_energy=2.8
-func bag(parent):
+func bag(parent,dual=false):
  var obj=Node3D.new()
  parent.add_child(obj)
  PROP.shape(obj,Vector3(0,-.155,0),Vector3(.256,.204,.186),"cf7d34")
@@ -163,48 +162,17 @@ func bag(parent):
  for side in [-1,1]:
   PROP.shape(obj,Vector3(0,-.159,side*.095),Vector3(.095,.079,.008),"f6e7c7")
   PROP.shape(obj,Vector3(0,-.157,side*.101),Vector3(.055,.015,.007),"be572a")
-  PROP.shape(obj,Vector3(.06*side,-.029,0),Vector3(.009,.073,.012),"fff1cc")
- PROP.shape(obj,Vector3(0,.006,0),Vector3(.133,.012,.012),"fff1cc")
+  if dual:
+   for k in [-1,1]:
+    var strap=PROP.shape(obj,Vector3(k*.035,-.03,side*.073),Vector3(.011,.071,.012),"fff1cc")
+    strap.rotation.x=.24*side
+   PROP.shape(obj,Vector3(0,.001,side*.081),Vector3(.081,.012,.012),"fff1cc")
+  else:PROP.shape(obj,Vector3(.06*side,-.029,0),Vector3(.009,.073,.012),"fff1cc")
+ if not dual:PROP.shape(obj,Vector3(0,.006,0),Vector3(.133,.012,.012),"fff1cc")
+ g.boundary17.merge(obj,155.)
  return obj
-func stall(k):
- var def=SPOTS[k]
- var base=Node3D.new()
- var p=Vector2(def[1],def[2])
- add_child(base)
- base.position=world(p)
- var make=PROP.shape
- for j in [-1,1]:
-  for s in [-1,1]:
-   make.call(base,Vector3(j*.86,1.04,s*.307),Vector3(.062,2.08,.054),BLACK)
- for i in 3:
-  make.call(base,Vector3(0,.206+.57*i,0),Vector3(1.823,.061,.754),"cda782")
- make.call(base,Vector3(0,.786,0),Vector3(1.727,1.21,.041),"244449")
- make.call(base,Vector3(0,2.077,0),Vector3(2.162,.136,1.293),"155252")
- make.call(base,Vector3(0,1.943,0),Vector3(2.002,.312,.735),"195856")
- for j in [-1,1]:
-  make.call(base,Vector3(0,1.787,.388*j),Vector3(1.966,.037,.055),GOLD)
-  text3(base,"0%d   /   取 餐 处"%(k+1),Vector3(0,1.95,.377*j),"fff7da",.0025,j<0)
- for j in [-1,1]:
-  for i in 3:
-   var package=bag(base)
-   package.position=Vector3(-.532+i*.54,1.638,j*.165)
-   package.scale*=.89
-   if j>0 and i==2:package.name="parcel"
-   var more=bag(base)
-   more.position=Vector3(-.53+i*.54,1.067,j*.168)
-   more.scale*=.95
- make.call(base,Vector3(-.76,2.824,0),Vector3(.067,1.55,.068),"4d5c5b")
- make.call(base,Vector3(-.32,3.543,0),Vector3(.98,.055,.052),BLACK)
- var lens=make.call(base,Vector3(.155,3.444,0),Vector3(.448,.162,.183),"fff5df")
- lens.rotation.z=-.54
- make.call(base,Vector3(.351,3.335,0),Vector3(.111,.126,.144),BLACK).rotation.z=-.54
- var beacon=make.call(base,Vector3(.0,2.237,0),Vector3(.161,.0,.2),"d73a31",true)
- beacon.rotation.x=0
- beacon.material_override.emission_enabled=true
- beacon.material_override.emission=Color("ff2c17")
- stalls.append([base,beacon,p,base.get_node("parcel")])
 func world(p):
- return Vector3(p.x,maxf(.0,g.ground.height(p.x,p.y))+.034,-p.y)
+ return Vector3(p.x,g.ground.height(p.x,p.y)+.034,-p.y)
 func audio(path):
  var a=AudioStreamPlayer.new()
  add_child(a)
@@ -212,7 +180,8 @@ func audio(path):
  return a
 func build():
  model()
- for i in SPOTS.size():stall(i)
+ for i in SPOTS.size():transfer.build(self,i,SPOTS[i])
+ everyday()
  beep=audio("alert11")
  paid=audio("paid11")
  motor=audio("motor11")
@@ -259,6 +228,7 @@ func start():
  if g.photo_view:g.camera_view()
  if g.sitting:g.seat()
  home=[g.player,g.yaw,g.pitch,g.rig.fov,g.mood,g.fly,g.shown,g.district.rainy,g.before_sit]
+ shadow_before=g.sun.directional_shadow_max_distance
  active=true
  visible=true
  g.fly=false
@@ -271,13 +241,10 @@ func start():
  reset()
  set_process(not g.scan and not g.verify)
 func reset():
- for a in suspects:a.body.sk.queue_free()
- suspects=[]
- for x in stalls:
-  x[1].material_override.emission_energy_multiplier=0.
-  x[3].visible=true
+ reset_group()
+ zoom=false
  pos=ORIGIN
- heading=0.
+ heading=PI
  cam=0.
  turn=0.
  speed=0.
@@ -298,6 +265,7 @@ func reset():
  film_id=-1
  if not g.scan and not g.verify:motor.play()
  summon(0)
+ surroundings()
  paint(0.)
 func stop():
  if not active:return
@@ -305,6 +273,7 @@ func stop():
  hidden_trees.clear()
  active=false
  visible=false
+ g.sun.directional_shadow_max_distance=shadow_before
  motor.stop()
  beep.stop()
  set_process(false)
@@ -331,60 +300,118 @@ func pause():
  if not g.scan and not g.verify:Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if paused else Input.MOUSE_MODE_CAPTURED
  if feed:feed.render_target_update_mode=SubViewport.UPDATE_ALWAYS if not paused and screen>0 else SubViewport.UPDATE_DISABLED
  g.hud.queue_redraw()
-func summon(i):
+func reset_group():
+ for a in suspects:a.body.sk.queue_free()
+ suspects.clear()
+ target=null
+ focus=null
+ screen=0.
+ film_id=-1
+ if feed:feed.render_target_update_mode=SubViewport.UPDATE_DISABLED
+ for st in stalls:
+  st[1].material_override.emission_energy_multiplier=0.
+  st[4].sk.visible=false
+  st[3].visible=false
+func draw_id(u,available):
+ var sum=0.
+ for k in available:sum+=2.5 if k==8 else 1.
+ var left=u*sum
+ for k in available:
+  left-=2.5 if k==8 else 1.
+  if left<0.:return k
+ return available.back()
+func roll():
+ var eligible=[]
+ var anchor=-1
+ var pending=0
  for a in suspects:
-  if a.id==i:
-   index=(index+1)%SPOTS.size()
-   return
+  if not a.done:
+   anchor=a.id
+   pending+=1
+ if pending>=2 or anchor==8 or (pending==1 and not allow_pair):return -1
+ for k in SPOTS.size():
+  if k==anchor or (k==8 and pending>0):continue
+  if suspects.any(func(a):return a.id==k):continue
+  if anchor>=0 and not SPOTS[anchor].pairs.has(float(k)):continue
+  eligible.append(k)
+ if eligible.is_empty():return -1
+ return draw_id(randf(),eligible)
+func summon(i,variant=-1,amount=0):
+ if i<0 or suspects.any(func(a):return a.id==i):return
  var st=stalls[i]
- var start=st[2]+Vector2(.58,-.93)
- var data=SPOTS[i]
- var route=PackedVector2Array([start])
- for xy in routes[i]:route.append(Vector2(xy[0],xy[1]))
- var body=g.crowd._person(self,(2+i*3+batch)%8,1)
- var parcel=bag(body.sk)
- parcel.visible=false
- var who={"id":i,"body":body,"parcel":parcel,"at":start+Vector2(0,-2.83),"route":route,"s":0.,"segment":1,"pickup":false,"remaining":0.,"done":false,"step":0.,"pace":minf(3.65,2.52+.11*batch),"away":0.}
- who.flee=false
- who.velocity=1.88
- who.door=route[route.size()-1]
- who.school="博文" if who.door.x<0 else "博学"
- who.reached=false
- who.spotted=0.
- for j in range(1,route.size()):who.remaining+=route[j].distance_to(route[j-1])
- suspects.append(who)
- st[3].visible=true
- update_person(who,0.)
+ var info=SPOTS[i]
+ var n=st[6]
+ var side=B.axis(n)
+ var num=(randi_range(2,3) if amount==0 else amount) if i==8 else 1
+ st[4].sk.visible=true
+ for j in num:
+  var path=info.paths[(variant+j)%info.paths.size() if variant>=0 else randi()%info.paths.size()]
+  var start=B.v(info.at)+side*(.17 if info.gate else -.215)
+  if not info.gate:start-=n*.104
+  var route=PackedVector2Array([start])
+  for xy in path.points:route.append(B.v(xy))
+  var body=g.crowd._person(self,[0,6,2,5][(batch+i+j)%4],1)
+  var parcel=bag(body.sk,not info.gate)
+  parcel.visible=false
+  var waiting=start-n*(2.32+.78*j)+side*(.67*j)
+  if i==8:waiting=start-n*(2.4+.36*j)+side*(1.24*j)
+  var who={"id":i,"body":body,"parcel":parcel,"at":waiting,"route":route,"s":0.,"segment":1,"pickup":false,"remaining":path.length,"done":false,"away":0.}
+  who.merge_at=info.lead+3.7*j
+  who.waiting=waiting
+  who.lane=j
+  who.flee=false
+  who.velocity=1.88
+  who.door=route[route.size()-1]
+  who.school=path.name
+  who.reached=false
+  who.spotted=0.
+  who.known=info.gate
+  who.zone=st[2]-n*5.
+  who.grip=-1.
+  suspects.append(who)
+  update_person(who,0.)
+ allow_pair=suspects.size()==1 and randf()<.19
  batch+=1
- next=clock+(9. if batch==1 else maxf(8.5,15.5-batch*.52))
- index=(i+1)%SPOTS.size()
+ next=clock+maxf(23.,info.lead+10.)
+ signal_cam(suspects[-num])
+ choose()
 func signal_cam(a):
- a.pickup=true
- a.parcel.visible=true
- film_id=a.id
- screen=4.
  flashing=1.
- var st=stalls[a.id]
- st[3].visible=false
- if feed:
-  camera.global_position=st[0].position+Vector3(4.7,4.5,4.18)
-  camera.look_at(st[0].position+Vector3(.61,1.04,.45))
-  feed.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+ if SPOTS[a.id].gate:
+  film_id=a.id
+  screen=5.2
+  var st=stalls[a.id]
+  if feed:
+   camera.global_position=st[0].to_global(Vector3(2.1,3.34,5.39))
+   camera.look_at(st[0].to_global(Vector3(.18,1.02,2.27)))
+   feed.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+ else:
+  film_id=-1
+  screen=0.
+  if feed:feed.render_target_update_mode=SubViewport.UPDATE_DISABLED
+ say(SPOTS[a.id].title+"   ·   "+("门口监控报警" if SPOTS[a.id].gate else ("发现取餐人" if a.known else "有人取餐，请搜索红圈")),3.2)
  if not g.scan and not g.verify:beep.play()
+func cell(p):
+ var x=450+roundi(p.x)
+ var y=170-roundi(p.y)
+ return x>=0 and x<901 and y>=0 and y<341 and field[y][x]=="."
 func sight(p,q):
- var n=ceili(p.distance_to(q)/.72)
- for j in range(1,n):
-  var v=p.lerp(q,float(j)/n)
-  if Rect2(-43.,-110.,29.,25.).has_point(v) or field[78-roundi(v.y)][191+roundi(v.x)]=="#":return false
-  for st in stalls:
-   if absf(st[2].x-v.x)<.91 and absf(st[2].y-v.y)<.42:return false
+ var segments=ceili(p.distance_to(q)/.46)
+ for j in range(1,segments):
+  var v=p.lerp(q,float(j)/segments)
+  if not cell(v) or g.boundary17.solid(v):return false
  return true
+func look(a):
+ var delta=a.at-pos
+ if delta.length_squared()>38.*38.:return false
+ var front=Vector2(sin(heading),cos(heading))*(-1. if rearview else 1.)
+ return (delta.length_squared()<13.69 or front.dot(delta.normalized())>.757) and sight(pos,a.at)
 func sees(a):
  var delta=pos-a.at
  var range2=delta.length_squared()
  if range2>25.*25. or range2<.01:return false
  var front=(a.route[a.segment]-a.at).normalized()
- var turning=a.s<=3.2 or fposmod(a.s+float(a.id)*.27,2.63)<.6
+ var turning=a.s<a.merge_at+3.2 or fposmod(a.s+float(a.id)*.27,2.63)<.6
  if range2>36. and not turning and delta.normalized().dot(front)<.12:return false
  return sight(a.at,pos)
 func reach_school(a):
@@ -395,64 +422,113 @@ func reach_school(a):
  a.body.sk.visible=false
  escape+=1
  stalls[a.id][1].material_override.emission_energy_multiplier=0.
- if toast_time<.1:say("对方跑进"+a.school+"书院，逃脱成功",2.45)
+ say("对方跑进"+g.location17(a.school)+"，已逃脱",2.45)
  return true
 func update_person(a,dt):
  a.s+=dt
- var st=stalls[a.id]
- var old=a.at
  if a.done:
   a.away+=dt
   if a.away>1.95:a.body.sk.visible=false
   return
- if a.s<1.6:a.at=a.at.move_toward(a.route[0],dt*1.88)
- elif not a.pickup:signal_cam(a)
+ var st=stalls[a.id]
+ var old=a.at
+ var t=a.s-a.merge_at
+ var n=st[6]
+ if t<1.28:
+  var phase=smoothstep(-4.3,-1.32,t)
+  a.at=a.waiting.lerp(a.route[0],phase)
+ if not a.known and look(a):a.known=true
+ if not a.known and a.zone.distance_to(a.at)>24.:
+  a.zone=(a.at/24.).round()*24.
+ if t>=.04:a.pickup=true
  if a.pickup:
-  if not a.flee and a.s>2.18 and sees(a):
+  if not a.flee and sees(a):
    a.flee=true
    a.spotted=1.45
   a.spotted=maxf(0.,a.spotted-dt)
-  if a.s>=3.58 or a.flee:
-   var to_speed=5.06+.22*float(a.id%3) if a.flee else 1.96
-   a.velocity=move_toward(a.velocity,to_speed,dt*6.25)
+  if t>=1.28:
+   var aim=5.06+.22*float(a.id%3) if a.flee else 1.96
+   a.velocity=move_toward(a.velocity,aim,dt*6.25)
    a.at=a.at.move_toward(a.route[a.segment],dt*a.velocity)
    a.remaining=maxf(0.,a.remaining-a.at.distance_to(old))
    if a.at.distance_to(a.route[a.segment])<.025:
     if a.segment+1<a.route.size():a.segment+=1
     elif reach_school(a):return
-  st[1].material_override.emission_energy_multiplier=2.5+2.4*sin(clock*12.)
  var vel=a.at-old
  var body=a.body
  body.sk.position=world(a.at)
- if vel.length_squared()>.000001:body.sk.rotation.y=atan2(-vel.x,vel.y)
+ if t<1.28:body.sk.rotation.y=-atan2(n.x,n.y)+(.0 if SPOTS[a.id].gate else -.13)
+ elif vel.length_squared()>.000001:body.sk.rotation.y=atan2(-vel.x,vel.y)
  body.style=0 if vel.length()>.0001 else 1
- body.rest=.0
- body.phase+=vel.length()/(2.28 if a.flee else 1.54)
- g.crowd._pose(body,.1,true)
- if a.flee:run_pose(body)
- if a.s>1.22 and a.s<2.16:PROP.wave(body,-1.,.56*sin(PI*(a.s-1.22)/.94),a.s)
- var hand=PROP.pivot(body.sk,12,Vector3(-.246,.797,-.046))
- a.parcel.position=hand+Vector3(-.068,.012,0.)
- a.parcel.rotation.x=.184*sin(a.s*9.)
-func run_pose(body):
- var swing=sin(TAU*body.phase)
- var sk=body.sk
- var tilt=Quaternion(Vector3.RIGHT,-.164)
- for j in [1,2,3,10,11,12,13,14,15]:PROP.bend(sk,j,Vector3(0,.86,0),tilt)
- for sign1 in [-1,1]:
-  var b=10 if sign1<0 else 13
-  var pivot=PROP.pivot(sk,b,Vector3(.197*sign1,1.384,0))
-  var arm=Quaternion(Vector3.RIGHT,-.43+float(sign1)*swing*.55)
-  for k in range(b,b+3):PROP.bend(sk,k,pivot,arm)
-  var elbow=PROP.pivot(sk,b+1,Vector3(.236*sign1,1.121,0))
-  for k in range(b+1,b+3):PROP.bend(sk,k,elbow,Quaternion(Vector3.RIGHT,1.27))
+ body.rest=0.
+ body.clock15=a.s
+ g.crowd.travel15(body,vel.length(),vel.length()/maxf(.0001,dt),dt)
+ var dsq=pos.distance_squared_to(a.at)
+ if a.id==film_id and screen>0.:dsq=0.
+ body.sk.visible=dsq<155.*155.
+ if body.sk.visible or g.scan:
+  g.crowd._pose(body,dsq*8.,true)
+  if t>=-1.76 and t<1.28:
+   transfer.pass_bag(a,st,t,SPOTS[a.id].gate)
+  elif a.pickup:
+   a.parcel.visible=true
+   var gate=SPOTS[a.id].gate
+   a.parcel.position=PROP.pivot(body.sk,12 if gate else 15,Vector3(-.369 if gate else .369,.462,-.033))
+   a.parcel.rotation=Vector3(.19*sin(a.s*9.),0,0)
+  else:a.parcel.visible=false
+ st[1].material_override.emission_energy_multiplier=2.5+2.4*sin(clock*12.)
 func choose():
  target=null
+ focus=null
  distance=1.e6
+ var nearest=INF
  for a in suspects:
-  if a.done or not a.pickup:continue
+  if a.done:continue
   var d=pos.distance_to(a.at)
-  if d<distance:distance=d;target=a
+  var rank=d+(0. if a.pickup else 3.)+a.lane*.12
+  if rank<nearest:nearest=rank;focus=a
+  if a.pickup and d<distance:distance=d;target=a
+func everyday():
+ for i in SPOTS.size():
+  var st=stalls[i]
+  var n=st[6]
+  for j in (4 if i==8 else (3 if i<3 else 1)):
+   var a=g.crowd._person(st[0],(3*i+j+1)%8,0)
+   a.at=st[2]
+   a.id17=i
+   a.slot=j
+   a.model.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+   a.sk.visible=false
+   locals.append(a)
+func surroundings():
+ for k in stalls.size():
+  var st=stalls[k]
+  var near=st[2].distance_squared_to(pos)<10000. or (screen>0. and k==film_id)
+  st[0].visible=near
+  if not near:continue
+  var at_counter=suspects.any(func(a):return a.id==k and not a.done and a.s<a.merge_at+1.28)
+  st[4].sk.visible=at_counter
+  if at_counter and not suspects.any(func(a):return a.id==k and absf(a.s-a.merge_at)<1.8):transfer.pose_courier(st,0.,Vector3.ZERO)
+ for a in locals:
+  var st=stalls[a.id17]
+  if not st[0].visible:continue
+  var j=a.slot
+  var t=clock*.38+j*2.1+a.id17
+  var loc=Vector2(4.72*sin(t)+.4,5.7+j*.92)
+  if a.id17==8:
+   loc=Vector2(6.+4.*j+3.2*sin(t),8.+1.24*j) if j>0 else Vector2(2.23+sin(t)*.76,3.86)
+  elif a.id17>=3:loc=Vector2(5.27+sin(t)*1.64,3.86)
+  var p=st[2]+B.axis(st[6])*loc.x-st[6]*loc.y
+  var dsq=pos.distance_squared_to(p)
+  if screen>0. and a.id17==film_id:dsq=36.
+  a.sk.visible=dsq<75.*75. and cell(p) and not g.boundary17.solid(p)
+  if not a.sk.visible:continue
+  a.sk.global_position=world(p)
+  var tangent=B.axis(st[6])*(1. if cos(t)>0. else -1.)
+  a.sk.rotation.y=atan2(-tangent.x,tangent.y)-st[0].rotation.y
+  a.phase=fposmod((loc.x/.765)/a.sk.scale.y+500.,1.)
+  g.crowd._pose(a,dsq*32.,true)
+
 func say(note,seconds):
  toast=note
  toast_time=seconds
@@ -484,21 +560,26 @@ func take():
  if not g.scan and not g.verify:paid.play()
  say("拦截成功     + 2 元     + 1 份饭",2.38)
  choose()
- if target==null:next=minf(next,clock+2.05)
+ if target==null:next=clock+3.12
+ transfer.pose_courier(stalls[a.id],0.,Vector3.ZERO)
  return true
 func can_go(p):
- if p.x< -144. or p.x>112. or p.y< -150.6 or p.y>66.45:return false
- if p.y< -68. and (p.x< -75 or p.x>21.):return false
- if p.y<0 and (p.x< -102. or p.x>41.):return false
- if p.y>0. and p.y<32. and (p.x< -116. or p.x>44.):return false
- if Rect2(-44.,-112.,32.,28.2).has_point(p):return false
- for st in stalls:
-  if absf(st[2].x-p.x)<1.47 and absf(st[2].y-p.y)<.86:return false
+ if not cell(p) or g.boundary17.solid(p):return false
+ if p.y< -167.42:return false
+ for edge in range(g.perimeter.size()-1):
+  var a=g.perimeter[edge]
+  var b=g.perimeter[edge+1]
+  if Geometry2D.get_closest_point_to_segment(p,a,b).distance_squared_to(p)<1.18:return false
+ for k in 3:
+  var q=p-stalls[k][2]
+  var n=stalls[k][6]
+  if absf(q.dot(B.axis(n)))<1.46 and absf(q.dot(n)+.84)<.94:return false
  for v in stems.get(floori(p.x/8.),[]):
-  if absf(v.x-p.x)<.6 and absf(v.y-p.y)<.6:return false
- var old=Vector3(pos.x,pos.y,g.ground.height(pos.x,pos.y))
- var z=g.surface(Vector3(p.x,p.y,0.),old)
- return z>=-.001 and z<.4
+  if absf(v.x-p.x)<.65 and absf(v.y-p.y)<.65:return false
+ var h=g.ground.height(p.x,p.y)
+ var pt=Vector3(p.x,p.y,h)
+ var z=g.surface(pt,pt)
+ return z>=-.001 and absf(z-h)<.13 and absf(h-g.ground.height(pos.x,pos.y))<.29
 func drive(dt,throttle,steer,boost,braking):
  if hold>0.:throttle=0.;braking=true
  var goal=(13.6 if boost else 9.8)*throttle if throttle>0. else 4.45*throttle
@@ -512,7 +593,7 @@ func drive(dt,throttle,steer,boost,braking):
  var steps=maxi(1,ceili(delta.length()/.17))
  for k in steps:
   var q=pos+delta/steps
-  if can_go(q):
+  if delta.is_zero_approx() or can_go(q):
    pos=q
   else:
    speed=0.
@@ -524,11 +605,14 @@ func drive(dt,throttle,steer,boost,braking):
  motor.volume_db=lerpf(-35.,-18.,clampf(absf(speed)/11.,0,1))
  motor.pitch_scale=.69+absf(speed)*.094
 func paint(dt):
+ g.sun.directional_shadow_max_distance=86. if g.quality else 57.
  var center=world(pos)
  g.player=Vector3(pos.x,pos.y,center.y-.034)
  g.yaw=heading
  bike.position=center
- bike.rotation=Vector3(0,-heading,-turn*.14*clampf(absf(speed)/9.,0.,1.))
+ var step=Vector2(sin(heading),cos(heading))*.55
+ var slope=world(pos+step).y-world(pos-step).y
+ bike.rotation=Vector3(atan2(slope,1.1),-heading,-turn*.14*clampf(absf(speed)/9.,0.,1.))
  rider.position.y=sin(clock*14.)*minf(absf(speed)*.00045,.005)
  cam=lerp_angle(cam,heading,1.-exp(-dt*7.7)) if dt>0 else heading
  var angle=cam+(PI if rearview else 0.)
@@ -557,7 +641,10 @@ func tick(dt,throttle,steer,boost,braking):
  if screen>0.:
   screen=maxf(0.,screen-dt)
   if screen==0. and feed:feed.render_target_update_mode=SubViewport.UPDATE_DISABLED
- if clock>=next and suspects.size()<3:summon(index)
+ if clock>=next and suspects.size()<3:
+  var slot=roll()
+  if slot>=0:summon(slot)
+  else:next=clock+2.
  for i in range(suspects.size()-1,-1,-1):
   var a=suspects[i]
   update_person(a,dt)
@@ -571,6 +658,7 @@ func tick(dt,throttle,steer,boost,braking):
  if distance<1.72 and speed>0. and target!=null:
   if Vector2(sin(heading),cos(heading)).dot((target.at-pos).normalized())>.64:speed=0.;throttle=0.
  drive(dt,throttle,steer,boost,braking)
+ surroundings()
  choose()
  paint(dt)
 func _process(dt):
@@ -585,8 +673,9 @@ func key(code):
  elif paused:
   if code==KEY_ENTER:pause()
  elif code in [KEY_SPACE,KEY_E]:take()
+ elif code==KEY_M:zoom=not zoom
  elif code==KEY_R:
-  pos=ORIGIN;heading=0.;speed=0.;turn=0.;paint(0.)
+  pos=ORIGIN;heading=PI;speed=0.;turn=0.;paint(0.)
  elif code==KEY_T:g.set_sun((g.mood+1)%3)
  elif code==KEY_F9:
   g.district.rainy=not g.district.rainy

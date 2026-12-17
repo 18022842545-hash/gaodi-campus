@@ -10,11 +10,14 @@ var looks=[]
 var poses=[]
 var skin=Skin.new()
 var penumbra=PlaneMesh.new()
-var mat=StandardMaterial3D.new()
+var mat=ShaderMaterial.new()
 var time=0.
 var frame_no=0
-const SCALE=[1.0,.928,.967,1.037,.963,.924,.993,.949]
-const WIDTH=[1.,.944,.914,1.,.931,.97,1.041,.966]
+
+
+const SCALE=[1.0,.785,1.086,.965,.849,1.055,1.146,.908]
+const WIDTH=[1.,1.034,.951,.93,.96,.978,1.041,1.012]
+const RIBBON=[false,true,false,true,false,true,false,true]
 const DATA="res://art/npc5/"
 # start xy, end xy, starting fraction on the lane, m/s
 const LANES=[
@@ -72,7 +75,7 @@ const STOPS=[
  [360.,-64.,-1.4,1,.032],[361.4,-63.84,1.91,1,.032]
 ]
 
-func _read_mesh(f):
+func _read_mesh(f,level):
  var n=f.get_32()
  var ni=f.get_32()
  var ar=[]
@@ -82,20 +85,60 @@ func _read_mesh(f):
  ar[Mesh.ARRAY_COLOR]=g.read_buffer(f,n,PackedColorArray(),16)
  ar[Mesh.ARRAY_BONES]=g.read_buffer(f,4*n,PackedInt32Array(),4)
  ar[Mesh.ARRAY_WEIGHTS]=g.read_buffer(f,4*n,PackedFloat32Array(),4)
+ ar[Mesh.ARRAY_TEX_UV]=g.read_buffer(f,n,PackedVector2Array(),8)
  ar[Mesh.ARRAY_INDEX]=g.read_buffer(f,ni,PackedInt32Array(),4)
  var mesh=ArrayMesh.new()
- mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,ar)
+ if level<2:
+  var shape=[]
+  shape.resize(Mesh.ARRAY_MAX)
+  var target=FileAccess.open(DATA+"smile16_%d.meshdata"%level,FileAccess.READ)
+  var count=int(target.get_length()/24)
+  assert(count>0 and count<n)
+  for channel in [Mesh.ARRAY_VERTEX,Mesh.ARRAY_NORMAL]:
+   var values=g.read_buffer(target,count,PackedVector3Array(),12)
+   values.append_array(ar[channel].slice(count))
+   shape[channel]=values
+  var rest=PackedVector2Array()
+  rest.resize(n)
+  rest.fill(Vector2(.5,.5))
+  var target_points=shape[Mesh.ARRAY_VERTEX]
+  # Eye coordinates on the tangent planes of the two resting cheeks.
+  for i in (112*83 if level==0 else 48*35):
+   var d=target_points[i]
+   d.x=absf(d.x)
+   d-=Vector3(.066,1.301,-.1695)
+   rest[i]=Vector2(d.dot(Vector3(.73,0.,.683)),d.dot(Vector3(-.185,.963,.198)))
+   if d.z>.097:rest[i].x=maxf(rest[i].x,.061)
+  # Carry the fabric knot through the skull morph with its anchor point.
+  var open_points=ar[Mesh.ARRAY_VERTEX]
+  var colors=ar[Mesh.ARRAY_COLOR]
+  if absf(colors[n-1].a-.665)<.001:
+   var closest=INF
+   var anchor=0
+   for i in (112*83 if level==0 else 48*35):
+    var dist=open_points[i].distance_squared_to(Vector3(.091,1.414,-.048))
+    if dist<closest:
+     closest=dist
+     anchor=i
+   var shift=target_points[anchor]-open_points[anchor]
+   for i in range(n-1,count-1,-1):
+    if absf(colors[i].a-.665)>.001:break
+    target_points[i]+=shift
+   shape[Mesh.ARRAY_VERTEX]=target_points
+  ar[Mesh.ARRAY_TEX_UV2]=rest
+  mesh.add_blend_shape("Close")
+  mesh.blend_shape_mode=Mesh.BLEND_SHAPE_MODE_NORMALIZED
+  mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,ar,[shape])
+ else:
+  mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,ar)
  mesh.surface_set_material(0,mat)
  return mesh
 
 func setup(main):
  g=main
- mat.vertex_color_use_as_albedo=true
- mat.roughness=.81
- mat.metallic_specular=.234
- mat.cull_mode=BaseMaterial3D.CULL_DISABLED
+ mat.shader=preload("res://pond15.gdshader")
  var f=FileAccess.open(DATA+"pupils.meshdata",FileAccess.READ)
- for i in 17:looks.append(_read_mesh(f))
+ for i in 17:looks.append(_read_mesh(f,i>>3))
  assert(f.get_position()==f.get_length())
  var s=Shader.new()
  s.code="""shader_type spatial;
@@ -105,10 +148,12 @@ void fragment(){vec2 v=UV-.5; ALBEDO=vec3(.009,.012,.014); ALPHA=.51*exp(-dot(v,
  m.shader=s
  penumbra.size=Vector2(1.14,1.34)
  penumbra.material=m
- for i in 16:skin.add_bind(i,Transform3D.IDENTITY)
+ for i in 20:skin.add_bind(i,Transform3D.IDENTITY)
  var data=FileAccess.get_file_as_bytes(DATA+"cycles.meshdata").to_float32_array()
  data.append_array(FileAccess.get_file_as_bytes(DATA+"sitting.meshdata").to_float32_array())
- for i in 192:
+ data.append_array(FileAccess.get_file_as_bytes(DATA+"sport15.meshdata").to_float32_array())
+ assert(data.size()==7*48*16*7)
+ for i in 336:
   var r=[]
   var p=PackedVector3Array()
   for j in 16:
@@ -121,13 +166,15 @@ void fragment(){vec2 v=UV-.5; ALBEDO=vec3(.009,.012,.014); ALPHA=.51*exp(-dot(v,
 
 func _person(parent,id,style):
  var sk=Skeleton3D.new()
- for j in 16:sk.add_bone("B%d"%j)
+ for j in 20:sk.add_bone("B%d"%j)
+ for j in [18,19]:sk.set_bone_parent(j,2)
  parent.add_child(sk)
  var model=MeshInstance3D.new()
  sk.add_child(model)
  model.skin=skin
  model.skeleton=NodePath("..")
  model.mesh=looks[id+8]
+ model.set_blend_shape_value(0,1.)
  model.extra_cull_margin=.43
  if style==2:
   var book=MeshInstance3D.new()
@@ -141,7 +188,8 @@ func _person(parent,id,style):
  shadow.position.y=.012
  shadow.visibility_range_end=31.
  sk.add_child(shadow)
- sk.scale=Vector3(SCALE[id]*WIDTH[id],SCALE[id],SCALE[id])
+ var height=clampf(SCALE[id],.976,1.024) if style in [2,3] else SCALE[id]
+ sk.scale=Vector3(height*WIDTH[id],height,height)
  return {"sk":sk,"model":model,"id":id,"style":style,"seq":walkers.size()+readers.size(),"detail":false,"last":-1,"phase":fposmod(id*.197+walkers.size()*.331,.99)}
 
 func reader(parent:Node3D,pos:Vector3,yaw:float,variant:int)->Node3D:
@@ -159,6 +207,7 @@ func seated_reader(parent:Node3D,pos:Vector3,yaw:float,variant:int)->Node3D:
  actor.sk.position=pos
  actor.sk.rotation.y=yaw
  actor.sk.scale=Vector3(WIDTH[actor.id],1.,1.)
+ actor.model.set_instance_shader_parameter("seated16",1.)
  actor.sk.visible=enabled
  # Stow the backpack when seated. The desk and open book belong to the room.
  actor.sk.set_bone_pose_scale(3,Vector3(.001,.001,.001))
@@ -166,7 +215,7 @@ func seated_reader(parent:Node3D,pos:Vector3,yaw:float,variant:int)->Node3D:
  return actor.sk
 
 func _lane(lane,idx):
- var id=posmod(idx*5+generation*3,8)
+ var id=posmod(idx*5,8)
  var actor=_person(self,id,0)
  actor.a=Vector2(lane[0],lane[1])
  actor.b=Vector2(lane[2],lane[3])
@@ -188,7 +237,8 @@ func _spawn():
   _lane([wing[1]+2.,h,wing[1]+wing[3]*10.-2.,h,.205+.064*(i%5),1.22,.0],walkers.size())
   _lane([wing[1]+wing[3]*10.-1.,h,wing[1]+2.,h,.09+.139*(i%6),1.12,3.90],walkers.size())
  for pt in STOPS:
-  var actor=_person(self,posmod(walkers.size()*5+generation*3,8),pt[3])
+  var actor=_person(self,posmod(walkers.size()*5,8),pt[3])
+  actor.social15=pt[3]==1 and walkers.size()%2==1
   actor.sk.position=Vector3(pt[0],g.ground.height(pt[0],pt[1])+(pt[4] if pt.size()>4 else .015),-pt[1])
   actor.sk.rotation.y=pt[2]
   walkers.append(actor)
@@ -215,31 +265,77 @@ func set_enabled(on:bool):
  if on:_process(.0)
 
 func _pose(actor,dsq,force=false):
- var close=dsq<14.*14.
+ var close=dsq<13.*13.
  if close!=actor.detail:
   actor.detail=close
   actor.model.mesh=looks[actor.id+(0 if close else 8)]
  if not force and actor.last>=0:
   var step=1 if close else (2 if dsq<31.*31. else (4 if dsq<65.*65. else 6))
   if (frame_no+actor.seq)%step!=0:return
- var cycle=actor.phase if actor.style==0 else actor.phase+time/(4.4+.37*(actor.seq%5))
+ var mode=actor.style
+ var cycle=actor.phase if mode in [0,4,5,6] else actor.phase+time/(4.4+.37*(actor.seq%5))
+ var seconds=actor.get("clock15",time)
+ # A short burst of laughter between two friends on the square.
+ if mode==1 and actor.get("social15",false) and not actor.get("speaking",false):
+  var tick=fposmod(time+float(actor.seq%7)*2.61,15.3)
+  if tick<2.6:
+   mode=5
+   cycle=tick/2.6
+ if mode==0 and actor.get("turn15",-1.)>=0. and not actor.get("speaking",false):
+  mode=6
+  cycle=actor.turn15
+ if actor.has("phase15"):cycle=actor.phase15
+ var dash=clampf(actor.get("run15",0.),0.,1.) if mode==0 else 0.
+ var laugh=smoothstep(.015,.23,cycle)*(1.-smoothstep(.764,.97,cycle)) if mode==5 else 0.
  var x=fposmod(cycle,1.)*48.
  var index=floori(x)
- var left=poses[index+48*actor.style]
- var right=poses[(index+1)%48+48*actor.style]
+ var left=poses[index+48*mode]
+ var right=poses[(index+1)%48+48*mode]
  actor.last=index
  var f=x-index
  var sk=actor.sk
- var blend=actor.rest if actor.style==0 else 0.
+ var blend=actor.get("rest",0.) if mode in [0,4] else 0.
  var neutral=poses[48+int(time*11+actor.seq)%48]
  for j in 16:
   var q=left[0][j].slerp(right[0][j],f)
   var p=left[1][j].lerp(right[1][j],f)
+  if dash>0.:
+   var run_l=poses[index+192]
+   var run_r=poses[(index+1)%48+192]
+   q=q.slerp(run_l[0][j].slerp(run_r[0][j],f),dash)
+   p=p.lerp(run_l[1][j].lerp(run_r[1][j],f),dash)
   if blend>0:
    q=q.slerp(neutral[0][j],blend)
    p=p.lerp(neutral[1][j],blend)
+  if j==2:
+   var extra=.071*(1.-smoothstep(.78,1.,sk.scale.y))
+   p-=q*(Vector3.UP*1.084*extra)
+   sk.set_bone_pose_scale(2,Vector3.ONE*(1.+extra))
   sk.set_bone_pose_rotation(j,q)
   sk.set_bone_pose_position(j,p)
+ # Each arm has a wrist anchor for soft stretching into the palm.
+ for j in 2:
+  var fore=11+j*3
+  var sign1=1. if j==1 else -1.
+  var bind=Vector3(.371*sign1,.522,-.032)
+  var wrist=sk.get_bone_pose_rotation(fore+1)*bind+sk.get_bone_pose_position(fore+1)
+  var q=sk.get_bone_pose_rotation(fore)
+  sk.set_bone_pose_rotation(16+j,q)
+  sk.set_bone_pose_position(16+j,wrist-q*bind)
+ # Both lip edges meet in the neutral key. Keep oral joints rigid under Head.
+ var opening=0.
+ if actor.get("speaking",false):
+  var beat=sin(seconds*15.+actor.seq)+.23*sin(seconds*25.+actor.seq)
+  opening=.155*smoothstep(-.45,1.18,beat)*smoothstep(-.83,-.25,sin(seconds*3.1))
+ opening=lerpf(opening,.935+.065*sin(cycle*TAU*6.),laugh)
+ actor.model.set_blend_shape_value(0,1.-opening)
+ actor.model.set_instance_shader_parameter("green16",1.-smoothstep(.17,.554,opening))
+
+func travel15(a,distance,speed,dt):
+ var target=smoothstep(1.78,2.68,speed)
+ a.run15=move_toward(a.get("run15",0.),target,clampf(dt,0.,.1)*5.6)
+ var step_size=lerpf(.765,1.58,a.run15)*a.sk.scale.y
+ a.phase=fposmod(a.phase+distance/maxf(.2,step_size),1.)
 
 func _process(delta):
  if not enabled or g==null:return
@@ -284,7 +380,9 @@ func _process(delta):
    var walk=fposmod(actor.initial+(time-actor.wait)*actor.speed,segment*2)
    var back=walk>=segment
    var u=fposmod(walk,segment)
-   var k=smoothstep(actor.len+.09,segment-.29,u)
+   var spin=clampf((u-actor.len-.09)/(1.88-.38),0.,1.)
+   var k=smoothstep(0.,1.,spin)
+   actor.turn15=spin if spin>0. and spin<1. else -1.
    # Come to a stop, rotate, then accelerate away without snapping the stride phase.
    var s=minf(u,actor.len)
    if u<.39:s=.39*(2.*pow(u/.39,2.)-pow(u/.39,3.))
@@ -325,7 +423,10 @@ func _process(delta):
    if body.distance_squared_to(point)>(limit+1.)*(limit+1.):
     sk.visible=false
     continue
-   actor.phase=(s+(actor.len if back else 0.))/(1.233*SCALE[actor.id])+actor.id*.137
+   var dist15=actor.get("prev15",point).distance_to(point)
+   actor.prev15=point
+   if dist15<.75 and dt>.0001:
+    travel15(actor,dist15,actor.speed*(2.63 if g.patrol.active and actor.get("dash",0.)>0. else 1.),dt)
    sk.position=Vector3(point.x,actor.height+(g.ground.height(point.x,point.y) if actor.height>0. and actor.height<1. else 0.),-point.y)
    sk.rotation.y=face
   var dist=eye.distance_squared_to(sk.position)
@@ -334,4 +435,3 @@ func _process(delta):
   if sk.visible:
    var running=g.patrol.active and actor.get("dash",0.)>0.
    _pose(actor,dist,not was or running)
-   if running:g.patrol.run_pose(actor)

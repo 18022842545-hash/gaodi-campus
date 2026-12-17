@@ -13,12 +13,14 @@ func height(x:float,y:float)->float:
  v-=floorf(v)
  var z=(1.-maxf(u,v))*heights[i]+maxf(u-v,0.)*heights[i+1]+maxf(v-u,0.)*heights[i+961]+minf(u,v)*heights[i+962]
  if absf(x-66.)<4 and absf(y-98.)<4:
-  z+=.115*(1.-smoothstep(2.7,3.24,Vector2(x-66.,y-98.).length()))
+  z+=.36*(1.-smoothstep(2.63,3.39,Vector2(x-66.,y-98.).length()))
  return z
 func load_ground(g):
  site=JSON.parse_string(FileAccess.get_file_as_string("res://terrain.json"))
  var f=FileAccess.open("res://elevation.meshdata",FileAccess.READ)
  heights=g.read_buffer(f,961*401,PackedFloat32Array(),4)
+ var road=g.boundary17.data.north_road
+ preload("res://north_road17.gd").grade(self,road)
  var list=JSON.parse_string(FileAccess.get_file_as_string("res://ground_tiles.json"))
  var sh=Shader.new()
  sh.code="""shader_type spatial;
@@ -35,7 +37,7 @@ void fragment(){
  vec3 grass=texture(turf,UV).rgb;
  vec3 s=texture(turf,UV.yx*.371).rgb;
  vec3 soil=texture(dirt,UV*1.6).rgb;
- vec3 a=mix(grass,s,.31)*mix(vec3(.28,.48,.2),vec3(.54,1.10,.47),COLOR.r);
+ vec3 a=mix(grass,s,.31)*mix(vec3(.183,.44,.061),vec3(.425,1.056,.112),COLOR.r);
  a=mix(a,soil*.68,smoothstep(.07,.28,COLOR.g));
  vec3 path=texture(walk,vec2(pos.x/512.,-pos.z/384.)+.5).rgb;
  float edge=min(path.r,min(path.g,path.b));
@@ -50,6 +52,19 @@ void fragment(){
  float p=max(max(path.r,path.g),path.b);
  a=mix(a,a*vec3(1.16,1.03,.83),.66*(1.-p));
  a*=mix(.81,1.12,clamp(noise*1.95,0.,1.));
+ // Agricultural plots and exposed clay only beyond the simulated campus.
+ float belt=smoothstep(230.,300.,abs(pos.z))*smoothstep(.11,.35,soil.g+.21);
+ if(belt>.0){
+  vec2 field=vec2(pos.x+pos.z*.27,pos.z-pos.x*.18)/vec2(43.,26.);
+  float r=fract(sin(dot(floor(field),vec2(13.27,4.81)))*1473.73);
+  vec3 crop=mix(vec3(.043,.091,.022),vec3(.256,.235,.074),r)*(.79+.21*sin(field.y*66.));
+  float clay=smoothstep(.47,.64,noise*1.6+.19*sin(pos.x*.023)+.24*cos(pos.z*.038));
+  float clearing=smoothstep(175.,233.,-pos.z)*smoothstep(-145.,35.,pos.x)*(1.-smoothstep(506.,612.,pos.x))*(1.-smoothstep(486.,592.,-pos.z));
+  crop=mix(crop,vec3(.52,.217,.089),clay);
+  crop=mix(crop,vec3(.54,.236,.098)*(.76+noise*.68),clearing*(.67+.21*sin(field.y*.84)));
+  a=mix(a,crop,belt*.83*(1.-smoothstep(.29,.74,p)));
+ }
+ if(abs(pos.x)<448. && abs(pos.z)<169.){a=vec3(.163,.195,.105)*(.79+.32*COLOR.r);}
  ALBEDO=a*(1.-.93*ao)*(1.-wet*.12);
  ROUGHNESS=mix(.94,.21,wet*p);
  SPECULAR=.16+.29*wet*p;
@@ -79,6 +94,7 @@ void fragment(){
   ar[Mesh.ARRAY_TEX_UV]=g.read_buffer(f,n,PackedVector2Array(),8)
   ar[Mesh.ARRAY_COLOR]=g.read_buffer(f,n,PackedColorArray(),16)
   ar[Mesh.ARRAY_INDEX]=g.read_buffer(f,ni,PackedInt32Array(),4)
+  preload("res://north_road17.gd").align_tile(ar,self,road)
   var mesh=ArrayMesh.new()
   mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,ar)
   var ob=MeshInstance3D.new()

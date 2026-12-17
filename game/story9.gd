@@ -410,7 +410,7 @@ func composition():
   if g.player.distance_to(LAKE)<3.16:return false
   for a in cast:
    if not a.sk.visible:continue
-   for off in [.01,1.79]:
+   for off in [.01,1.59*a.sk.scale.y]:
     var p=a.sk.position+Vector3.UP*off
     if g.rig.is_position_behind(p):return false
     var q=g.rig.unproject_position(p)/g.hud.size
@@ -467,6 +467,7 @@ func prompt():
  return ""
 
 func open_dialog(p,name,sub,text,opts):
+ ui.bubbles.signature=""
  panel=p
  speaker=name
  tag=sub
@@ -489,7 +490,7 @@ func talk_pose(dt):
  var eye=g.rig.position
  var base=a.sk.global_position
  var diff=base-eye
- var k=1.-exp(-dt*7.)
+ var k=1.-exp(-dt*10.)
  var along=atan2(diff.x,-diff.z)
  if not sit:a.sk.rotation.y=lerp_angle(a.sk.rotation.y,atan2(diff.x,diff.z),k)
  var style=a.style
@@ -500,11 +501,11 @@ func talk_pose(dt):
  CASTING.nod(a,timer)
  CASTING.update(a)
  var dist=Vector2(diff.x,diff.z).length()
- var head=(1.16 if sit else 1.56)*a.sk.scale.y
- var tilt=atan2(diff.y+head,dist)-.155
- g.yaw=lerp_angle(g.yaw,along-.057,k)
+ var head=(1.236 if sit else (1.177 if style==2 else 1.286))*a.sk.scale.y
+ var tilt=atan2(diff.y+head,dist)-clampf(.165/maxf(.58,dist),.04,.22)
+ g.yaw=lerp_angle(g.yaw,along-.024,k)
  g.pitch=lerpf(g.pitch,tilt,k)
- g.rig.fov=lerpf(g.rig.fov,clampf(92./maxf(1.,dist),35.,62.),k)
+ g.rig.fov=lerpf(g.rig.fov,clampf(79.*a.sk.scale.y/maxf(.96,dist),24.,68.),k)
  g.rig.rotation=Vector3(g.pitch,-g.yaw,0)
  g.lake_view()
 
@@ -629,7 +630,7 @@ func journal():
 
 func actions():
  match g.mode:
-  "title9":return [["begin","继续故事" if stage in [1,2,3,4,5] else ("重温故事" if stage==6 else "剧情  ·  画外的你")],["free","自由漫游"],["harbor","海心路  ·  街区航拍"],["ride","抓外卖  ·  骑车巡逻"],["friends","多人同游  ·  测试"]]
+  "title9":return [["begin","继续故事" if stage in [1,2,3,4,5] else ("重温故事" if stage==6 else "剧情  ·  画外的你")],["free","自由漫游"],["harbor","海心路  ·  街区航拍"],["ride","抓外卖  ·  骑车巡逻"],["friends","多人同游  ·  测试"],["laugh",g.week.menu()]]
   "talk9":return options
   "shot9":return [["accept","选作封底"],["retake","再拍一次"]]
   "end9":
@@ -653,6 +654,7 @@ func actions():
  return []
 
 func choose(k):
+ if k=="laugh":g.week.open();return
  if k=="relay_invite":relay.invite()
  elif k=="relay_start":relay.enter()
  elif k=="relay_go":screen("sprint9")
@@ -765,6 +767,9 @@ func key(code):
   return true
  if m=="log9" and code in [KEY_LEFT,KEY_RIGHT]:
   choose("prev" if code==KEY_LEFT else "next")
+  return true
+ if m=="talk9" and code==KEY_SPACE and ui.bubbles.next():
+  g.hud.queue_redraw()
   return true
  var choices=actions()
  if choices.is_empty():return true

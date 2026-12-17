@@ -34,3 +34,9 @@ desktop.ini
 gaodi_*.json
 patrol11_*.json
 user_data/
+__pycache__/
+*.pyc
+/blender/classmates/build/
+/blender/classmates/mocap/
+/blender/campus/renders/
+/blender/**/frames/

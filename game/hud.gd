@@ -14,8 +14,13 @@ var hover=""
 var center
 var shift=Vector2.ZERO
 func _ready():
- font.font_names=PackedStringArray(["Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC"])
- serif.font_names=PackedStringArray(["STKaiti","KaiTi","Microsoft YaHei"])
+ font.font_names=PackedStringArray(["Source Han Sans CN","思源黑体 CN","Noto Sans SC","Microsoft YaHei UI"])
+ font.font_weight=500
+ var installed=OS.get_environment("USERPROFILE").path_join("AppData/Local/Microsoft/Windows/Fonts/SourceHanSansCN-Medium.otf")
+ if FileAccess.file_exists(installed):
+  var source=FontFile.new()
+  if source.load_dynamic_font(installed)==OK:font=source
+ serif=font
  mouse_filter=Control.MOUSE_FILTER_STOP
 func plate(r,c,radius=9):
  var s=StyleBoxFlat.new()
@@ -38,15 +43,22 @@ func _draw():
  if g.party.active:return
  center=size*.5
  shift=center-Vector2(720,405)
+ if g.mode=="stage15":
+  g.stage15.draw(self)
+  return
  if g.patrol.active:
   g.patrol.panel.draw(self,g.patrol)
   return
  if g.story9.ui.draw(self):return
+ if g.mode=="week20":
+  g.week.draw(self)
+  return
  if g.mode=="walk":
   if g.race.draw(self):return
   if not g.shown:return
   var title="茂名市第一中学"
-  if g.wings4.active:title=g.wings4.caption()
+  if g.fine.kind!="":title=g.zones[g.zone][1]+"  ·  "+g.fine.kind
+  elif g.wings4.active:title=g.wings4.caption()
   elif g.yard>=0:title=g.zones[g.yard][1]+"   /   模拟内院 "+str(g.yard_level+1)
   elif g.field6.active>=0:title=g.field6.TITLES[g.field6.active]+"  ·  模拟"
   elif g.library.enabled:title="图书馆  ·  模拟阅览厅"
@@ -98,6 +110,8 @@ func _draw():
   if g.library.enabled:h="R  阅读    Q  坐下    J  报告厅    K  多媒体教室    F  走廊    X  离馆"
   if g.field6.active>=0:h="WASD  行走     E  返回阅览厅     J  报告厅     K  多媒体教室     X  离馆"
   if g.zone in [5,6]:h+="     Y  去内院"
+  if g.fine.kind!="":h="J  返回原处     WASD  走动     L  楼层目录     X  回到室外"
+  elif g.zone>=0 and g.fine.option(g)!="":h="J  参观"+g.fine.option(g)+"     F  走廊与公共区     L  楼层目录     X  出楼"
   if g.swap8.nearby>=0:h="U  对比课桌     T  换时间     E  开关门     F  坐下起身     R  坐下后自习     Shift + N  显隐同学"
   if g.yard>=0:h="WASD  走动      Y  切换内院      E  回到公共区"
   if g.story9.active and not g.fly and not g.sitting and (g.zone<0 or g.library.enabled):
@@ -144,11 +158,12 @@ func _draw():
   label("模拟楼层、房号和用途    /    已到访 %s 间"%wing.toured.size(),448,131,18,teal)
   btn("return","返回漫游   L",1110,95,164,50,true)
   draw_line(Vector2(165,166),Vector2(1276,166),Color("cbd6ce"),1.4)
-  for j in 15:
-   btn("site"+str(j),g.zones[j][1],164+(j%3)*151,200+(j/3)*83,140,68,j==i)
+  for j in g.zones.size():
+   btn("site"+str(j),g.zones[j][1],164+(j%3)*151,197+(j/3)*69,140,57,j==i)
   draw_line(Vector2(642,198),Vector2(642,606),Color("cbd6ce"),1.4)
   label(g.zones[i][1],677,230,31,ink,0,true)
-  for j in wing.plans[i].size():btn("deck"+str(j),str(j+1)+"F",678+j*81,252,72,42,l==j)
+  var spacing=mini(81,590/wing.plans[i].size())
+  for j in wing.plans[i].size():btn("deck"+str(j),str(j+1)+"F",678+j*spacing,252,spacing-5,42,l==j)
   for j in list.size():
    var done=wing.toured.has(wing.stamp(i,l,j))
    btn("bay"+str(j),wing.number(l,j)+"   "+wing.catalog[list[j]][0]+("   ✓" if done else ""),677+j%2*292,320+(j/2)*58,277,48,done)
@@ -162,8 +177,9 @@ func _draw():
   label("场馆与公共空间   /   室内布局为示意",430,168,18,teal)
   btn("return","返回漫游   G",1087,134,159,46,true)
   var names=["阅览区","接待大厅","篮球场","公共区","取餐区","公共区","公共区","实验室","观众席","公共区","公共区","取餐区","公共区","画室","公共区"]
+  names.append("机房大厅")
   for i in g.zones.size():
-   btn("hall"+str(i),g.zones[i][1]+"  ·  "+names[i],203+i%3*351,220+(i/3)*76,331,61,i==g.zone)
+   btn("hall"+str(i),g.zones[i][1]+"  ·  "+names[i],203+i%3*351,210+(i/3)*66,331,54,i==g.zone)
   label("进入后按 F 去走廊，按 E 回到门外。",207,650,19,teal)
   btn("directory","楼层与房间   L",864,615,193,52,true)
   btn("map","教室与地图  M",1071,615,169,52,true)
